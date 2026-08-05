@@ -1,0 +1,4404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英一模考册</title>
+  <meta name="description" content="个人使用的考研英语一模考记录与错误分析工具" />
+  <style>
+    :root{
+      --bg:#f5f6f2;
+      --paper:#fffefb;
+      --surface:#ffffff;
+      --surface-2:#f8faf7;
+      --text:#1d2821;
+      --muted:#738078;
+      --line:#e2e8e3;
+      --brand:#245c43;
+      --brand-2:#357659;
+      --brand-soft:#eaf3ed;
+      --lime:#dff48a;
+      --amber:#e3a84b;
+      --red:#c95f5f;
+      --red-soft:#fff0ee;
+      --shadow:0 18px 55px rgba(32,52,40,.08);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 0 0,rgba(223,244,138,.18),transparent 30rem),
+        radial-gradient(circle at 100% 5%,rgba(89,142,110,.10),transparent 32rem),
+        var(--bg);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      letter-spacing:-.01em;
+    }
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .app{min-height:100vh}
+    .topbar{
+      height:68px;
+      position:sticky;
+      top:0;
+      z-index:50;
+      display:grid;
+      grid-template-columns:minmax(230px,1fr) auto minmax(230px,1fr);
+      align-items:center;
+      gap:22px;
+      padding:0 28px;
+      border-bottom:1px solid rgba(221,229,222,.92);
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(18px);
+    }
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-mark{
+      width:38px;height:38px;border-radius:13px;
+      display:grid;place-items:center;
+      color:var(--lime);background:var(--brand);
+      font-family:Georgia,serif;font-weight:700;font-size:18px;
+    }
+    .brand strong{display:block;font-size:15px}
+    .brand span{display:block;margin-top:2px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+    .topnav{
+      display:flex;gap:4px;padding:5px;
+      border:1px solid var(--line);border-radius:14px;background:#f7f9f7;
+    }
+    .topnav button{
+      border:0;border-radius:10px;padding:9px 16px;
+      color:#667168;background:transparent;font-size:13px;font-weight:700;
+    }
+    .topnav button.active{color:var(--brand);background:#fff;box-shadow:0 3px 12px rgba(30,54,40,.08)}
+    .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+    .save-state{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+    .save-state i{width:7px;height:7px;border-radius:50%;background:#77a98c}
+    .btn{
+      border:1px solid var(--line);border-radius:12px;
+      padding:10px 14px;background:#fff;color:#334139;font-weight:700;
+      transition:.18s ease;
+    }
+    .btn:hover{transform:translateY(-1px);border-color:#cad6ce;box-shadow:0 8px 20px rgba(31,53,40,.08)}
+    .btn.primary{color:#fff;background:var(--brand);border-color:var(--brand);box-shadow:0 8px 22px rgba(36,92,67,.18)}
+    .btn.ghost{background:transparent}
+    .btn.small{padding:7px 10px;border-radius:10px;font-size:12px}
+    .btn.danger{color:#ad4444;border-color:#efd0cd;background:#fff7f6}
+    .page{display:none}
+    .page.active{display:block}
+    .container{max-width:1380px;margin:0 auto;padding:34px 28px 64px}
+    .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+    .page-heading h1{margin:0;font-size:34px;line-height:1.1;letter-spacing:-.045em}
+    .page-heading p{margin:8px 0 0;color:var(--muted);font-size:14px}
+    .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--brand);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px rgba(223,244,138,.2)}
+    .select,.input,.textarea{
+      width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;
+      outline:none;color:var(--text);background:#fff;
+    }
+    .select:focus,.input:focus,.textarea:focus{border-color:#76a087;box-shadow:0 0 0 4px rgba(36,92,67,.08)}
+    .textarea{min-height:92px;resize:vertical;line-height:1.6}
+    .field{display:grid;gap:7px}
+    .field label{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.02em}
+    .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card{
+      border:1px solid rgba(222,229,223,.94);border-radius:22px;
+      background:rgba(255,255,255,.95);box-shadow:var(--shadow);
+    }
+
+    /* Overview */
+    .overview-hero{
+      display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.7fr);
+      gap:16px;margin-bottom:16px;
+    }
+    .score-hero{
+      min-height:245px;padding:30px;border-radius:26px;color:#f7fff9;
+      background:
+        radial-gradient(circle at 83% 17%,rgba(223,244,138,.23),transparent 15rem),
+        linear-gradient(135deg,#173d2c 0%,#347458 100%);
+      box-shadow:0 24px 55px rgba(29,83,57,.2);
+      display:grid;grid-template-columns:1fr 170px;align-items:center;gap:24px;
+      overflow:hidden;position:relative;
+    }
+    .score-hero::after{
+      content:"";position:absolute;width:180px;height:180px;right:-92px;bottom:-110px;
+      border:1px solid rgba(255,255,255,.14);border-radius:50%;
+      box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 62px rgba(255,255,255,.025);
+    }
+    .score-copy{position:relative;z-index:1}
+    .score-copy .label{color:rgba(255,255,255,.7);font-size:12px;letter-spacing:.08em}
+    .score-line{display:flex;align-items:flex-end;gap:11px;margin:18px 0 11px}
+    .score-line strong{font-size:66px;line-height:.9;letter-spacing:-.07em}
+    .score-line span{padding-bottom:8px;color:rgba(255,255,255,.65);font-size:15px}
+    .score-copy p{margin:0 0 18px;color:rgba(255,255,255,.8);font-size:14px}
+    .hero-progress{height:7px;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden}
+    .hero-progress i{display:block;height:100%;border-radius:inherit;background:var(--lime)}
+    .hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .hero-meta span{padding:5px 9px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.73);font-size:11px}
+    .ring{width:150px;height:150px;position:relative;z-index:1}
+    .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+    .ring circle{fill:none;stroke-width:9}
+    .ring .track{stroke:rgba(255,255,255,.14)}
+    .ring .value{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:289}
+    .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+    .ring strong{font-size:27px}
+    .ring span{margin-top:3px;color:rgba(255,255,255,.65);font-size:10px}
+    .overview-side{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+    .mini-card{padding:23px;position:relative;overflow:hidden}
+    .mini-card::after{content:"";position:absolute;width:110px;height:110px;right:-50px;top:-50px;border-radius:50%;background:var(--brand-soft)}
+    .mini-card .icon{width:38px;height:38px;display:grid;place-items:center;margin-bottom:19px;border-radius:13px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:900}
+    .mini-card label{display:block;color:var(--muted);font-size:11px;font-weight:800}
+    .mini-card strong{display:block;margin:7px 0 4px;font-size:28px;letter-spacing:-.04em}
+    .mini-card p{margin:0;color:var(--muted);font-size:12px}
+    .section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+    .section-card{padding:20px;transition:.18s ease}
+    .section-card:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(29,47,37,.1)}
+    .section-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .section-card h3{margin:0;font-size:15px}
+    .section-card .sub{margin-top:5px;color:var(--muted);font-size:11px}
+    .pill{padding:4px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:10px;font-weight:800}
+    .pill.off{background:#f0f2f0;color:#89928d}
+    .section-score{display:flex;align-items:flex-end;gap:7px;margin:19px 0 12px}
+    .section-score strong{font-size:28px;letter-spacing:-.045em}
+    .section-score span{padding-bottom:3px;color:var(--muted);font-size:11px}
+    .thin-progress{height:6px;border-radius:999px;background:#edf1ee;overflow:hidden}
+    .thin-progress i{display:block;height:100%;background:var(--brand);border-radius:inherit}
+    .section-foot{display:flex;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:11px}
+    .empty-note{padding:18px;border:1px dashed #d8e0da;border-radius:16px;background:#fafcf9;color:var(--muted);font-size:12px}
+
+    /* Editor */
+    .editor-shell{
+      max-width:1540px;margin:0 auto;padding:20px 22px 34px;
+      display:grid;grid-template-columns:240px minmax(620px,1fr) 270px;gap:16px;
+      align-items:start;
+    }
+    .paper-nav,.paper-aside{position:sticky;top:88px}
+    .paper-nav{padding:14px}
+    .nav-title{padding:8px 9px 13px;border-bottom:1px solid var(--line)}
+    .nav-title strong{display:block;font-size:14px}
+    .nav-title span{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+    .page-list{display:grid;gap:5px;margin-top:10px}
+    .page-list button{
+      width:100%;border:0;border-radius:12px;padding:9px 10px;background:transparent;
+      display:grid;grid-template-columns:27px 1fr auto;gap:8px;align-items:center;text-align:left;color:#516057;
+    }
+    .page-list button:hover{background:#f5f8f5}
+    .page-list button.active{background:var(--brand-soft);color:var(--brand)}
+    .page-list .num{width:25px;height:25px;display:grid;place-items:center;border:1px solid #dde5df;border-radius:9px;background:#fff;font-size:10px;font-weight:850}
+    .page-list button.active .num{color:#fff;background:var(--brand);border-color:var(--brand)}
+    .page-list strong{display:block;font-size:12px}
+    .page-list small{display:block;margin-top:2px;color:var(--muted);font-size:9px}
+    .status-dot{width:7px;height:7px;border-radius:50%;background:#d9dfda}
+    .status-dot.progress{background:var(--amber)}
+    .status-dot.done{background:#5b9a75}
+    .group-label{padding:12px 10px 4px;color:#9aa39e;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+    .paper-editor{min-width:0}
+    .paper-sheet{
+      min-height:calc(100vh - 125px);
+      padding:30px 34px 42px;
+      border:1px solid #e2e5df;border-radius:8px;
+      background:
+        linear-gradient(rgba(255,254,251,.96),rgba(255,254,251,.96)),
+        repeating-linear-gradient(0deg,transparent 0,transparent 28px,#edf0eb 29px);
+      box-shadow:0 18px 55px rgba(43,50,45,.08);
+    }
+    .paper-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;padding-bottom:22px;border-bottom:1px solid #e6e8e3}
+    .paper-kicker{color:var(--brand);font-size:10px;font-weight:900;letter-spacing:.11em;text-transform:uppercase}
+    .paper-head h1{margin:8px 0 6px;font-family:Georgia,"Songti SC",serif;font-size:30px;letter-spacing:-.035em}
+    .paper-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+    .paper-score-badge{min-width:84px;padding:12px;border:1px solid #dfe5df;border-radius:14px;background:#fff;text-align:center}
+    .paper-score-badge strong{display:block;font-size:21px}
+    .paper-score-badge span{color:var(--muted);font-size:9px}
+    .paper-body{padding-top:25px}
+    .instruction{
+      margin-bottom:20px;padding:13px 15px;border-left:3px solid var(--brand);border-radius:0 12px 12px 0;
+      background:#f3f7f4;color:#546158;font-size:12px;line-height:1.65;
+    }
+    .setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .setup-block{padding:20px;border:1px solid var(--line);border-radius:17px;background:#fff}
+    .setup-block.full{grid-column:1/-1}
+    .setup-block h3{margin:0 0 15px;font-size:14px}
+    .fixed-structure{display:grid;gap:9px}
+    .fixed-row{display:grid;grid-template-columns:1.3fr .7fr .7fr .7fr;gap:8px;align-items:center;padding:11px 12px;border-radius:12px;background:#f7f9f7}
+    .fixed-row strong{font-size:12px}
+    .fixed-row span{color:var(--muted);font-size:10px}
+    .toggle-row{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+    .toggle-row:last-child{border-bottom:0}
+    .switch{position:relative;width:42px;height:24px;flex:0 0 auto}
+    .switch input{opacity:0;width:0;height:0}
+    .switch i{position:absolute;inset:0;border-radius:999px;background:#dce2dd;transition:.2s}
+    .switch i::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:.2s}
+    .switch input:checked+i{background:var(--brand)}
+    .switch input:checked+i::after{transform:translateX(18px)}
+    .question-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .compact-question{
+      padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;
+    }
+    .compact-q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .compact-q-head strong{font-size:12px}
+    .result-mark{width:21px;height:21px;display:grid;place-items:center;border-radius:8px;background:#f0f2f0;color:#8b948e;font-size:10px;font-weight:900}
+    .result-mark.ok{color:#2e7051;background:#e8f4ec}
+    .result-mark.wrong{color:#ae4a4a;background:#fff0ee}
+    .compact-answer{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .compact-answer label{display:grid;gap:4px;color:var(--muted);font-size:9px;font-weight:800}
+    .compact-answer select{padding:8px 7px;border:1px solid var(--line);border-radius:9px;background:#fbfcfb;outline:none}
+    .question-list{display:grid;gap:12px}
+    .question-card{padding:17px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .question-main{display:grid;grid-template-columns:46px 1fr auto;gap:13px;align-items:center}
+    .q-number{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#f0f5f1;color:var(--brand);font-weight:900}
+    .answer-fields{display:grid;grid-template-columns:repeat(4,minmax(90px,1fr));gap:9px}
+    .answer-fields .field label{font-size:9px}
+    .answer-fields .select{padding:9px 10px;font-size:12px}
+    details.analysis-detail{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
+    details.analysis-detail summary{color:var(--brand);font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+    details.analysis-detail summary::-webkit-details-marker{display:none}
+    .analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .analysis-grid .full{grid-column:1/-1}
+    .analysis-grid .textarea{min-height:74px}
+    .translation-list{display:grid;gap:13px}
+    .translation-card{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .translation-top{display:grid;grid-template-columns:48px 1fr 130px;gap:13px;align-items:start}
+    .score-step{display:grid;gap:6px}
+    .score-step label{color:var(--muted);font-size:9px;font-weight:800}
+    .writing-card{padding:22px;border:1px solid var(--line);border-radius:17px;background:#fff}
+    .writing-score{display:grid;grid-template-columns:160px 160px 1fr;gap:12px;align-items:end}
+    .writing-note{margin-top:15px}
+    .passage-note{margin-bottom:17px;display:grid;grid-template-columns:1fr 170px;gap:10px}
+    .paper-aside{display:grid;gap:12px}
+    .aside-card{padding:18px}
+    .aside-card h3{margin:0 0 14px;font-size:13px}
+    .aside-score{
+      display:flex;align-items:flex-end;justify-content:space-between;
+      margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid var(--line)
+    }
+    .aside-score strong{font-size:30px;letter-spacing:-.05em}
+    .aside-score span{color:var(--muted);font-size:11px}
+    .aside-fields{display:grid;gap:11px}
+    .page-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .page-actions .btn{width:100%}
+    .overall-progress{display:grid;gap:8px}
+    .overall-progress div{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+    .overall-progress .bar{height:7px;border-radius:999px;background:#edf1ee;overflow:hidden}
+    .overall-progress .bar i{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+    .summary-callout{padding:13px;border-radius:13px;background:var(--brand-soft);color:#486052;font-size:11px;line-height:1.6}
+    .kbd{padding:2px 6px;border:1px solid #dce3dd;border-bottom-width:2px;border-radius:6px;background:#fff;color:#6f7a73;font-size:9px}
+
+    /* Analysis */
+    .analysis-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    .analysis-card{padding:22px}
+    .analysis-card h2{margin:0 0 6px;font-size:16px}
+    .analysis-card>p{margin:0 0 20px;color:var(--muted);font-size:12px}
+    .bar-list{display:grid;gap:14px}
+    .bar-item{display:grid;grid-template-columns:115px 1fr 38px;gap:10px;align-items:center}
+    .bar-item label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4e5d54;font-size:11px}
+    .bar-track{height:12px;border-radius:999px;background:#edf1ee;overflow:hidden}
+    .bar-track i{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+    .bar-item strong{text-align:right;font-size:11px}
+    .heatmap{display:grid;grid-template-columns:120px repeat(6,1fr);gap:6px}
+    .heatmap div{min-height:34px;display:grid;place-items:center;border-radius:9px;background:#f1f4f1;color:#647067;font-size:9px}
+    .heatmap .head{background:transparent;color:#8a948e;font-weight:800}
+    .heatmap .rowhead{justify-items:start;background:transparent;font-weight:800}
+    .heat-1{background:#eaf3ed!important}
+    .heat-2{background:#cfe2d5!important}
+    .heat-3{background:#9fc5ad!important}
+    .heat-4{background:#5e9674!important;color:#fff!important}
+
+    .toast{
+      position:fixed;right:22px;bottom:22px;z-index:100;
+      padding:11px 14px;border-radius:12px;color:#fff;background:#1f4734;
+      box-shadow:0 12px 35px rgba(24,57,40,.25);font-size:12px;
+      transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s;
+    }
+    .toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:1180px){
+      .editor-shell{grid-template-columns:215px minmax(0,1fr)}
+      .paper-aside{position:static;grid-column:2;grid-row:2;grid-template-columns:repeat(3,1fr)}
+      .overview-hero{grid-template-columns:1fr}
+      .overview-side{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+    }
+    @media(max-width:850px){
+      .topbar{grid-template-columns:1fr auto;padding:0 14px}
+      .topnav{position:fixed;left:10px;right:10px;bottom:10px;z-index:80;justify-content:space-around;background:rgba(27,61,44,.96);border-color:transparent}
+      .topnav button{color:#c7d5cc;flex:1}
+      .topnav button.active{color:#f4ffc8;background:rgba(223,244,138,.15);box-shadow:none}
+      .top-actions .save-state{display:none}
+      .container{padding:26px 14px 88px}
+      .section-grid{grid-template-columns:repeat(2,1fr)}
+      .editor-shell{display:block;padding:14px 12px 92px}
+      .paper-nav{position:static;margin-bottom:12px;overflow:auto}
+      .page-list{display:flex;min-width:max-content}
+      .group-label{display:none}
+      .page-list button{width:155px}
+      .paper-aside{display:grid;grid-template-columns:1fr;margin-top:12px}
+      .paper-sheet{padding:23px 18px;min-height:auto}
+      .question-grid{grid-template-columns:repeat(2,1fr)}
+      .answer-fields{grid-template-columns:1fr 1fr}
+      .translation-top{grid-template-columns:44px 1fr}
+      .translation-top .score-step{grid-column:2}
+      .writing-score{grid-template-columns:1fr 1fr}
+      .writing-score .field:last-child{grid-column:1/-1}
+      .analysis-layout{grid-template-columns:1fr}
+    }
+    @media(max-width:560px){
+      .brand span{display:none}
+      .top-actions .btn.ghost{display:none}
+      .page-heading{align-items:flex-start;display:grid}
+      .page-heading h1{font-size:29px}
+      .score-hero{grid-template-columns:1fr;padding:24px}
+      .ring{display:none}
+      .score-line strong{font-size:55px}
+      .overview-side,.section-grid{grid-template-columns:1fr}
+      .field-row,.setup-grid{grid-template-columns:1fr}
+      .setup-block.full{grid-column:auto}
+      .fixed-row{grid-template-columns:1fr 1fr}
+      .passage-note{grid-template-columns:1fr}
+      .question-grid{grid-template-columns:1fr}
+      .question-main{grid-template-columns:42px 1fr}
+      .question-main>.result-mark{grid-column:2}
+      .answer-fields{grid-template-columns:1fr 1fr}
+      .analysis-grid{grid-template-columns:1fr}
+      .analysis-grid .full{grid-column:auto}
+      .writing-score{grid-template-columns:1fr}
+      .writing-score .field:last-child{grid-column:auto}
+      .heatmap{grid-template-columns:90px repeat(6,52px);overflow:auto}
+    }
+    /* v4：减少左右空白，并为逐题长分析提供完整空间 */
+    .editor-shell{
+      width:100%;
+      max-width:none;
+      padding:12px 12px 30px;
+      grid-template-columns:188px minmax(0,1fr) 214px;
+      gap:10px;
+    }
+    .paper-nav{padding:10px}
+    .paper-aside{gap:10px}
+    .aside-card{padding:15px}
+    .paper-sheet{
+      width:100%;
+      min-height:calc(100vh - 96px);
+      padding:24px 26px 52px;
+    }
+    .paper-head{padding-bottom:18px}
+    .paper-body{padding-top:20px}
+    .question-list{gap:16px}
+    .question-card{padding:20px 22px}
+    .question-main{grid-template-columns:48px minmax(0,1fr) 26px}
+    .answer-fields{grid-template-columns:repeat(4,minmax(120px,1fr))}
+    .long-analysis{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:15px;
+      margin-top:18px;
+      padding-top:18px;
+      border-top:1px solid var(--line);
+    }
+    .long-analysis .field label{
+      color:#53635a;
+      font-size:10px;
+      letter-spacing:.03em;
+    }
+    .long-analysis .textarea{
+      min-height:220px;
+      padding:15px 16px;
+      resize:vertical;
+      overflow:auto;
+      font-size:13px;
+      line-height:1.8;
+      background:#fff;
+    }
+    .long-analysis .evidence-area{min-height:190px}
+    .long-analysis .conclusion-area{min-height:120px}
+    .long-analysis .analysis-hint{
+      margin:-5px 0 0;
+      color:var(--muted);
+      font-size:10px;
+      line-height:1.6;
+    }
+    .cloze-analysis{
+      margin-top:10px;
+      border-top:1px solid var(--line);
+      padding-top:9px;
+    }
+    .cloze-analysis summary{
+      color:var(--brand);
+      font-size:10px;
+      font-weight:850;
+      cursor:pointer;
+      list-style:none;
+    }
+    .cloze-analysis summary::-webkit-details-marker{display:none}
+    .cloze-analysis .long-analysis{
+      margin-top:10px;
+      padding-top:0;
+      border-top:0;
+    }
+    .cloze-analysis .textarea{min-height:150px;font-size:11px}
+    .question-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    .compact-question{padding:14px}
+    .translation-card .textarea{min-height:190px;line-height:1.75}
+    .writing-note .textarea{min-height:320px}
+    body.focus-mode .editor-shell{
+      grid-template-columns:minmax(0,1fr);
+      padding-left:14px;
+      padding-right:14px;
+    }
+    body.focus-mode .paper-nav,
+    body.focus-mode .paper-aside{display:none}
+    body.focus-mode .paper-sheet{
+      max-width:none;
+      padding-left:34px;
+      padding-right:34px;
+    }
+    body.focus-mode #focusBtn{
+      color:#fff;
+      background:var(--brand);
+      border-color:var(--brand);
+    }
+    @media(min-width:1700px){
+      .editor-shell{
+        grid-template-columns:200px minmax(0,1fr) 225px;
+        padding-left:16px;
+        padding-right:16px;
+      }
+      .paper-sheet{padding-left:32px;padding-right:32px}
+    }
+    @media(max-width:1180px){
+      .editor-shell{
+        grid-template-columns:180px minmax(0,1fr);
+        padding:10px;
+      }
+      .paper-aside{
+        position:static;
+        grid-column:2;
+        grid-row:2;
+        grid-template-columns:repeat(3,1fr);
+      }
+      .answer-fields{grid-template-columns:repeat(2,minmax(120px,1fr))}
+    }
+    @media(max-width:850px){
+      .editor-shell{display:block;padding:10px 10px 92px}
+      .paper-sheet{padding:22px 16px 42px}
+      .question-main{grid-template-columns:44px minmax(0,1fr)}
+      .question-main>.result-mark{grid-column:2}
+      .answer-fields{grid-template-columns:1fr 1fr}
+      .long-analysis .textarea{min-height:190px}
+      .question-grid{grid-template-columns:1fr}
+      #focusBtn{display:none}
+    }
+    /* v5：单一分析编辑器与题型统一计时 */
+    .passage-note.single-note{grid-template-columns:1fr}
+    .time-group-label{
+      margin-top:3px;
+      padding:10px 0 2px;
+      border-top:1px solid var(--line);
+      color:var(--brand);
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:.04em;
+    }
+    .shared-time-note{
+      margin-top:-2px;
+      padding:9px 10px;
+      border-radius:10px;
+      color:#5c6b62;
+      background:#f0f5f1;
+      font-size:9px;
+      line-height:1.55;
+    }
+    .analysis-editor{
+      margin-top:18px;
+      overflow:hidden;
+      border:1px solid #dce4de;
+      border-radius:14px;
+      background:#fff;
+      box-shadow:
+        0 1px 0 rgba(255,255,255,.9) inset,
+        0 5px 18px rgba(38,58,46,.035);
+      transition:border-color .18s ease,box-shadow .18s ease;
+    }
+    .analysis-editor:focus-within{
+      border-color:#85a594;
+      box-shadow:0 0 0 4px rgba(36,92,67,.07),0 10px 26px rgba(38,58,46,.06);
+    }
+    .analysis-editor-head{
+      min-height:42px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:10px 17px;
+      border-bottom:1px solid #e5eae6;
+      background:linear-gradient(180deg,#fafbf9,#f5f7f5);
+    }
+    .analysis-editor-head strong{
+      color:#425249;
+      font-size:11px;
+      letter-spacing:.01em;
+    }
+    .analysis-editor-head span{
+      color:#929c96;
+      font-size:9px;
+      white-space:nowrap;
+    }
+    .analysis-editor textarea{
+      display:block;
+      width:100%;
+      min-height:250px;
+      padding:18px 20px 20px;
+      border:0;
+      border-radius:0;
+      outline:0;
+      resize:vertical;
+      overflow:auto;
+      color:#27332c;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          #fff 0,
+          #fff 31px,
+          #edf1ee 32px
+        );
+      font-family:inherit;
+      font-size:13px;
+      line-height:32px;
+      letter-spacing:0;
+    }
+    .analysis-editor textarea::placeholder{color:#a3aba6}
+    .compact-editor{margin-top:10px}
+    .compact-editor textarea{min-height:160px;font-size:11px;line-height:28px}
+    .translation-editor textarea{min-height:210px}
+    .long-analysis{display:none}
+    .translation-card .analysis-grid{display:none}
+    @media(max-width:850px){
+      .analysis-editor textarea{min-height:220px;padding:16px;font-size:13px}
+      .analysis-editor-head{align-items:flex-start}
+      .analysis-editor-head span{white-space:normal;text-align:right}
+    }
+    /* v6：删除右侧卡片栏，数据改为正文顶部的一行 */
+    .editor-shell{
+      grid-template-columns:188px minmax(0,1fr);
+      gap:10px;
+    }
+    .paper-editor{width:100%}
+    .page-metrics{
+      display:grid;
+      grid-template-columns:minmax(150px,.8fr) repeat(4,minmax(135px,1fr));
+      gap:10px;
+      align-items:end;
+      margin-top:18px;
+      padding:13px 14px;
+      border:1px solid #e0e6e1;
+      border-radius:15px;
+      background:#f7f9f7;
+    }
+    .page-metric-summary{
+      min-height:61px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:0 7px;
+    }
+    .page-metric-summary>span{
+      color:var(--muted);
+      font-size:10px;
+      font-weight:800;
+    }
+    .page-metric-summary>strong{
+      margin-top:4px;
+      font-size:24px;
+      letter-spacing:-.04em;
+    }
+    .page-metric-summary small{
+      color:var(--muted);
+      font-size:10px;
+      font-weight:700;
+    }
+    .page-metrics .field{gap:5px}
+    .page-metrics .field label{
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size:9px;
+    }
+    .page-metrics .input{
+      height:42px;
+      padding:8px 10px;
+      border-radius:10px;
+      background:#fff;
+    }
+    .metrics-note{
+      margin:7px 2px 0;
+      color:var(--muted);
+      font-size:9px;
+    }
+    body.focus-mode .editor-shell{
+      grid-template-columns:minmax(0,1fr);
+    }
+    body.focus-mode .paper-nav{display:none}
+    @media(max-width:1100px){
+      .page-metrics{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+      .page-metric-summary{grid-column:1/-1;min-height:auto}
+    }
+    @media(max-width:850px){
+      .editor-shell{display:block}
+      .page-metrics{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:560px){
+      .page-metrics{grid-template-columns:1fr}
+      .page-metric-summary{grid-column:auto}
+    }
+    /* v7：极简设置页 + 多场模考切换 */
+    .exam-switcher{
+      display:grid;
+      gap:7px;
+      padding:8px 8px 13px;
+    }
+    .exam-switcher label{
+      color:#8a958e;
+      font-size:9px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .exam-switcher .select{
+      height:40px;
+      padding:8px 10px;
+      border-radius:10px;
+      color:var(--brand);
+      font-size:11px;
+      font-weight:850;
+      background:#fff;
+    }
+    .exam-switcher span{
+      margin:0;
+      color:var(--muted);
+      font-size:9px;
+    }
+
+    .setup-sheet{
+      min-height:calc(100vh - 120px);
+    }
+    .setup-sheet .paper-head{
+      padding-bottom:18px;
+    }
+    .setup-sheet .paper-body{
+      padding-top:22px;
+    }
+    .simple-setup{
+      width:min(900px,100%);
+      margin:0 auto;
+      padding:8px 0 20px;
+    }
+    .simple-setting-row{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 180px;
+      gap:30px;
+      align-items:center;
+      padding:24px 4px;
+    }
+    .setting-copy strong,
+    .simple-setting-title strong{
+      display:block;
+      font-size:15px;
+      letter-spacing:-.02em;
+    }
+    .setting-copy span,
+    .simple-setting-title span{
+      display:block;
+      margin-top:5px;
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.55;
+    }
+    .setup-year-input{
+      height:48px;
+      text-align:center;
+      color:var(--brand);
+      font-size:18px;
+      font-weight:850;
+    }
+    .setup-divider{
+      height:1px;
+      background:var(--line);
+    }
+    .type-setting{
+      padding:28px 4px 4px;
+    }
+    .simple-setting-title{
+      margin-bottom:16px;
+    }
+    .type-choice-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+    }
+    .type-choice{
+      min-height:72px;
+      display:grid;
+      grid-template-columns:30px 1fr;
+      gap:11px;
+      align-items:center;
+      padding:14px 16px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      cursor:pointer;
+      transition:.16s ease;
+    }
+    .type-choice:hover{
+      border-color:#bfd0c5;
+      background:#fbfdfb;
+    }
+    .type-choice.selected{
+      border-color:#9fbaa9;
+      background:#edf5f0;
+      box-shadow:0 0 0 3px rgba(36,92,67,.045);
+    }
+    .type-choice input{
+      position:absolute;
+      opacity:0;
+      pointer-events:none;
+    }
+    .choice-check{
+      width:28px;
+      height:28px;
+      display:grid;
+      place-items:center;
+      border:1px solid #d5ded7;
+      border-radius:9px;
+      color:#fff;
+      background:#fff;
+      font-size:12px;
+      font-weight:900;
+    }
+    .type-choice.selected .choice-check{
+      border-color:var(--brand);
+      background:var(--brand);
+    }
+    .choice-copy strong{
+      display:block;
+      font-size:12px;
+    }
+    .choice-copy small{
+      display:block;
+      margin-top:4px;
+      color:var(--muted);
+      font-size:9px;
+    }
+    @media(max-width:650px){
+      .simple-setting-row{
+        grid-template-columns:1fr;
+        gap:13px;
+      }
+      .type-choice-grid{
+        grid-template-columns:1fr;
+      }
+    }
+    /* v8：跨年份学习分析 */
+    .analytics-filterbar{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(150px,1fr));
+      gap:10px;
+      margin-bottom:14px;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(255,255,255,.72);
+    }
+    .analytics-filterbar .field{gap:5px}
+    .analytics-filterbar .field label{font-size:9px}
+    .analytics-filterbar .select{height:42px;padding:8px 10px;font-size:12px}
+    .analytics-kpis{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:11px;
+      margin-bottom:14px;
+    }
+    .analytics-kpi{
+      min-height:112px;
+      padding:17px;
+      border:1px solid var(--line);
+      border-radius:17px;
+      background:#fff;
+    }
+    .analytics-kpi span{
+      display:block;
+      color:var(--muted);
+      font-size:10px;
+      font-weight:800;
+    }
+    .analytics-kpi strong{
+      display:block;
+      margin:9px 0 5px;
+      font-size:27px;
+      letter-spacing:-.045em;
+    }
+    .analytics-kpi strong.text-value{
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size:17px;
+      letter-spacing:-.02em;
+    }
+    .analytics-kpi small{color:var(--muted);font-size:9px}
+    .analytics-grid{
+      display:grid;
+      gap:14px;
+      margin-top:14px;
+    }
+    .analytics-grid.two{grid-template-columns:minmax(0,1.45fr) minmax(330px,.75fr)}
+    .analytics-card{
+      min-width:0;
+      padding:20px;
+      border:1px solid var(--line);
+      border-radius:20px;
+      background:#fff;
+    }
+    .analytics-card-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .analytics-card-head.split{align-items:center}
+    .analytics-card-head h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:-.025em;
+    }
+    .analytics-card-head p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:10px;
+      line-height:1.55;
+    }
+    .analytics-diagnosis{
+      background:#f8faf7;
+    }
+    .diagnosis-list{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+    }
+    .diagnosis-list>div{
+      display:grid;
+      grid-template-columns:27px 1fr;
+      gap:10px;
+      align-items:start;
+      padding:13px;
+      border:1px solid #e1e7e2;
+      border-radius:13px;
+      background:#fff;
+    }
+    .diagnosis-list>div>span{
+      width:27px;height:27px;
+      display:grid;place-items:center;
+      border-radius:9px;
+      color:#fff;background:var(--brand);
+      font-size:10px;font-weight:900;
+    }
+    .diagnosis-list p{
+      margin:2px 0 0;
+      color:#56645c;
+      font-size:10px;
+      line-height:1.7;
+    }
+    .analytics-svg{
+      display:block;
+      width:100%;
+      height:auto;
+      overflow:visible;
+    }
+    .svg-label{fill:#7b867f;font-size:10px}
+    .svg-axis-title{fill:#58665d;font-size:11px;font-weight:700}
+    .svg-point-label{fill:#5e6962;font-size:8px}
+    .quadrant-legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
+      margin-bottom:8px;
+    }
+    .quadrant-legend span{
+      padding:5px 8px;
+      border-radius:999px;
+      font-size:9px;
+    }
+    .quadrant-legend .good{background:#eaf3ed;color:#245c43}
+    .quadrant-legend .warn{background:#fbf4df;color:#846522}
+    .quadrant-legend .fast{background:#edf3f6;color:#386985}
+    .quadrant-legend .risk{background:#f8eeee;color:#a54d4d}
+    .chart-key{
+      display:flex;
+      justify-content:center;
+      gap:17px;
+      margin-top:5px;
+      color:var(--muted);
+      font-size:9px;
+    }
+    .chart-key span::before{
+      content:"";
+      display:inline-block;
+      width:18px;
+      height:2px;
+      margin-right:6px;
+      vertical-align:middle;
+      background:#245c43;
+    }
+    .chart-key .target-key::before{
+      background:repeating-linear-gradient(90deg,#9eaaa2 0 5px,transparent 5px 8px);
+    }
+    .pareto-list{display:grid;gap:11px}
+    .pareto-row{
+      display:grid;
+      grid-template-columns:24px minmax(110px,1fr) minmax(90px,1.2fr);
+      gap:9px;
+      align-items:center;
+    }
+    .pareto-rank{
+      width:23px;height:23px;
+      display:grid;place-items:center;
+      border-radius:8px;
+      color:var(--brand);background:var(--brand-soft);
+      font-size:9px;font-weight:900;
+    }
+    .pareto-label{min-width:0}
+    .pareto-label strong{
+      display:block;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+      font-size:10px;
+    }
+    .pareto-label small{display:block;margin-top:3px;color:var(--muted);font-size:8px}
+    .pareto-track{height:9px;border-radius:999px;background:#eef2ef;overflow:hidden}
+    .pareto-track i{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+    .segmented{
+      display:flex;
+      padding:3px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:#f5f7f5;
+    }
+    .segmented button{
+      border:0;
+      border-radius:8px;
+      padding:7px 10px;
+      color:var(--muted);
+      background:transparent;
+      font-size:9px;
+      font-weight:800;
+    }
+    .segmented button.active{
+      color:var(--brand);
+      background:#fff;
+      box-shadow:0 2px 8px rgba(30,53,40,.07);
+    }
+    .analysis-heatmap{
+      display:grid;
+      grid-template-columns:125px repeat(var(--hm-cols),minmax(82px,1fr));
+      gap:6px;
+    }
+    .hm-head,.hm-rowhead,.hm-cell{
+      min-height:36px;
+      display:grid;
+      place-items:center;
+      border-radius:9px;
+      font-size:9px;
+    }
+    .hm-head{
+      color:#89948d;
+      background:#f6f8f6;
+      font-weight:850;
+    }
+    .hm-rowhead{
+      justify-items:start;
+      padding-left:9px;
+      color:#4e5d54;
+      background:#fafbfa;
+      font-weight:800;
+    }
+    .hm-cell{font-weight:800}
+    .empty-cell{color:#9aa39e;background:#f5f7f5}
+    .matrix-scroll{overflow-x:auto;padding-bottom:3px}
+    .recurrence-matrix,.type-error-matrix{
+      display:grid;
+      gap:5px;
+      min-width:max-content;
+    }
+    .recurrence-matrix{grid-template-columns:130px repeat(var(--exam-cols),78px)}
+    .type-error-matrix{grid-template-columns:110px repeat(var(--error-cols),82px)}
+    .mx-head,.mx-rowhead,.mx-cell{
+      min-height:34px;
+      display:grid;
+      place-items:center;
+      border-radius:8px;
+      font-size:8px;
+    }
+    .mx-head{
+      padding:4px;
+      color:#879189;
+      background:#f6f8f6;
+      text-align:center;
+      font-weight:800;
+    }
+    .mx-rowhead{
+      justify-items:start;
+      padding-left:8px;
+      color:#4c5a52;
+      background:#fafbfa;
+      font-weight:800;
+    }
+    .mx-cell{color:#294233;background:#f1f4f1;font-weight:900}
+    .mx-cell.level-1{background:#dcebe1}
+    .mx-cell.level-2{background:#b8d5c2}
+    .mx-cell.level-3{color:#fff;background:#78aa8b}
+    .mx-cell.level-4{color:#fff;background:#356b50}
+    .analysis-search{width:min(280px,45%)}
+    .analysis-completeness{
+      display:grid;
+      grid-template-columns:auto minmax(120px,1fr) auto;
+      gap:11px;
+      align-items:center;
+      margin-bottom:14px;
+      padding:11px 13px;
+      border-radius:12px;
+      color:#647068;
+      background:#f7f9f7;
+      font-size:9px;
+    }
+    .analysis-completeness>div{
+      height:7px;
+      overflow:hidden;
+      border-radius:999px;
+      background:#e8ede9;
+    }
+    .analysis-completeness i{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+    #analysisTextResults{
+      display:grid;
+      gap:9px;
+      max-height:620px;
+      overflow:auto;
+      padding-right:5px;
+    }
+    .analysis-note-item{
+      padding:14px 15px;
+      border:1px solid var(--line);
+      border-radius:13px;
+      background:#fff;
+    }
+    .note-meta{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:8px;
+    }
+    .note-meta strong{font-size:10px}
+    .note-meta span{color:var(--muted);font-size:8px}
+    .analysis-note-item p{
+      margin:0;
+      color:#4b5850;
+      font-size:11px;
+      line-height:1.75;
+      white-space:pre-wrap;
+    }
+    .analytics-empty{
+      min-height:220px;
+      display:grid;
+      place-items:center;
+      padding:25px;
+      border:1px dashed #dbe2dc;
+      border-radius:14px;
+      color:var(--muted);
+      background:#fafcf9;
+      text-align:center;
+      font-size:11px;
+      line-height:1.7;
+    }
+    .analytics-empty.compact{min-height:90px}
+    .analytics-method-note{
+      display:flex;
+      gap:12px;
+      margin-top:14px;
+      padding:13px 15px;
+      border:1px solid #e1e6e2;
+      border-radius:13px;
+      color:#667169;
+      background:rgba(255,255,255,.65);
+      font-size:9px;
+      line-height:1.65;
+    }
+    .analytics-method-note strong{flex:0 0 auto;color:#425148}
+    @media(max-width:1150px){
+      .analytics-kpis{grid-template-columns:repeat(3,1fr)}
+      .analytics-grid.two{grid-template-columns:1fr}
+      .diagnosis-list{grid-template-columns:1fr}
+    }
+    @media(max-width:850px){
+      .analytics-filterbar{grid-template-columns:1fr 1fr}
+      .analytics-kpis{grid-template-columns:1fr 1fr}
+      .analysis-heatmap{grid-template-columns:100px repeat(var(--hm-cols),72px);overflow-x:auto}
+    }
+    @media(max-width:560px){
+      .analytics-filterbar,.analytics-kpis{grid-template-columns:1fr}
+      .analytics-card-head.split{display:grid}
+      .analysis-search{width:100%}
+      .analysis-completeness{grid-template-columns:1fr}
+      .note-meta{display:grid}
+    }
+    /* v9：分析目录 + 单问题详情 */
+    .analysis-index-summary{
+      min-height:138px;
+      display:flex;
+      align-items:center;
+      gap:25px;
+      margin-bottom:14px;
+      padding:24px 28px;
+      border:1px solid var(--line);
+      border-radius:20px;
+      background:#fff;
+    }
+    .analysis-index-summary>div{
+      display:flex;
+      align-items:baseline;
+      gap:7px;
+      min-width:150px;
+    }
+    .analysis-index-summary span{
+      color:var(--muted);
+      font-size:11px;
+      font-weight:800;
+    }
+    .analysis-index-summary strong{
+      font-size:55px;
+      line-height:1;
+      letter-spacing:-.07em;
+      color:var(--brand);
+    }
+    .analysis-index-summary small{
+      color:var(--muted);
+      font-size:13px;
+    }
+    .analysis-index-summary p{
+      margin:0;
+      color:#526057;
+      font-size:13px;
+    }
+    .analysis-question-list{
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:20px;
+      background:#fff;
+    }
+    .analysis-question-row{
+      width:100%;
+      min-height:82px;
+      display:grid;
+      grid-template-columns:48px minmax(0,1fr) minmax(130px,220px) 28px;
+      gap:15px;
+      align-items:center;
+      padding:14px 20px;
+      border:0;
+      border-bottom:1px solid var(--line);
+      color:var(--text);
+      background:#fff;
+      text-align:left;
+      transition:.15s ease;
+    }
+    .analysis-question-row:last-child{border-bottom:0}
+    .analysis-question-row:hover{
+      background:#f7faf7;
+    }
+    .question-index{
+      width:38px;height:38px;
+      display:grid;place-items:center;
+      border-radius:12px;
+      color:var(--brand);
+      background:var(--brand-soft);
+      font-size:11px;
+      font-weight:900;
+    }
+    .question-main-copy strong{
+      display:block;
+      font-size:14px;
+    }
+    .question-main-copy small{
+      display:block;
+      margin-top:6px;
+      color:var(--muted);
+      font-size:10px;
+    }
+    .question-status{
+      justify-self:end;
+      padding:6px 9px;
+      border-radius:999px;
+      color:#617067;
+      background:#f1f4f1;
+      font-size:9px;
+      white-space:nowrap;
+    }
+    .question-arrow{
+      justify-self:end;
+      color:var(--brand);
+      font-size:18px;
+    }
+    .difficulty-coverage-note{
+      display:flex;
+      gap:14px;
+      margin-top:14px;
+      padding:14px 16px;
+      border:1px solid #e0e6e1;
+      border-radius:14px;
+      color:#68736c;
+      background:rgba(255,255,255,.68);
+      font-size:9px;
+      line-height:1.7;
+    }
+    .difficulty-coverage-note strong{
+      flex:0 0 auto;
+      color:#435148;
+    }
+    .analysis-detail-header{
+      display:flex;
+      align-items:flex-start;
+      gap:18px;
+      margin-bottom:14px;
+    }
+    .analysis-detail-header h2{
+      margin:1px 0 5px;
+      font-size:21px;
+      letter-spacing:-.035em;
+    }
+    .analysis-detail-header p{
+      margin:0;
+      color:var(--muted);
+      font-size:10px;
+      line-height:1.6;
+    }
+    .analysis-detail-filters{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(130px,1fr));
+      gap:9px;
+      margin-bottom:12px;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#f8faf8;
+    }
+    .analysis-detail-filters .field{gap:4px}
+    .analysis-detail-filters label{font-size:8px}
+    .analysis-detail-filters .select{
+      height:39px;
+      padding:7px 9px;
+      font-size:11px;
+    }
+    .analysis-detail-split{
+      display:grid;
+      grid-template-columns:minmax(0,1.25fr) minmax(390px,.9fr);
+      gap:12px;
+      align-items:start;
+    }
+    .analysis-detail-chart,
+    .analysis-detail-table-panel{
+      min-width:0;
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:#fff;
+    }
+    .detail-panel-title{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:15px;
+      padding-bottom:11px;
+      border-bottom:1px solid var(--line);
+    }
+    .detail-panel-title strong{font-size:13px}
+    .detail-panel-title span{color:var(--muted);font-size:8px}
+    .detail-table-scroll{
+      max-height:610px;
+      overflow:auto;
+    }
+    .detail-table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:520px;
+    }
+    .detail-table th,
+    .detail-table td{
+      padding:10px 9px;
+      border-bottom:1px solid #e8ece9;
+      text-align:left;
+      vertical-align:top;
+      font-size:9px;
+      line-height:1.55;
+    }
+    .detail-table th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      color:#748078;
+      background:#f7f9f7;
+      font-weight:850;
+    }
+    .detail-table tr:last-child td{border-bottom:0}
+    .table-muted{color:var(--muted)}
+    .analysis-preview{
+      display:block;
+      min-width:190px;
+      white-space:normal;
+      color:#59675e;
+    }
+    .note-bar-chart{
+      display:grid;
+      gap:15px;
+      padding:18px 4px;
+    }
+    .note-bar-chart>div{
+      display:grid;
+      grid-template-columns:85px 1fr 34px;
+      gap:10px;
+      align-items:center;
+    }
+    .note-bar-chart label{
+      color:#536158;
+      font-size:10px;
+    }
+    .note-bar-chart span{
+      height:12px;
+      overflow:hidden;
+      border-radius:999px;
+      background:#edf1ee;
+    }
+    .note-bar-chart i{
+      display:block;
+      height:100%;
+      border-radius:inherit;
+      background:var(--brand);
+    }
+    .note-bar-chart strong{
+      text-align:right;
+      font-size:10px;
+    }
+    @media(max-width:1100px){
+      .analysis-detail-split{grid-template-columns:1fr}
+      .analysis-detail-filters{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:700px){
+      .analysis-index-summary{display:grid}
+      .analysis-question-row{
+        grid-template-columns:42px 1fr 24px;
+      }
+      .question-status{
+        grid-column:2;
+        justify-self:start;
+      }
+      .question-arrow{
+        grid-column:3;
+        grid-row:1/3;
+      }
+      .analysis-detail-header{display:grid}
+      .analysis-detail-filters{grid-template-columns:1fr}
+      .difficulty-coverage-note{display:grid}
+    }
+    /* v10：右侧改为图形解释、风险和行动建议 */
+    .analysis-detail-split{
+      grid-template-columns:minmax(0,1.18fr) minmax(400px,.82fr);
+    }
+    .feedback-side{
+      position:sticky;
+      top:82px;
+      max-height:calc(100vh - 100px);
+      overflow:auto;
+    }
+    .feedback-panel{
+      display:grid;
+      gap:11px;
+    }
+    .feedback-summary,
+    .feedback-block,
+    .feedback-boundary{
+      padding:15px;
+      border:1px solid #e2e8e3;
+      border-radius:14px;
+      background:#fff;
+    }
+    .feedback-summary{
+      background:#f5f9f6;
+      border-color:#dce8df;
+    }
+    .feedback-section-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .feedback-icon{
+      width:29px;
+      height:29px;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+      border-radius:9px;
+      color:#fff;
+      background:var(--brand);
+      font-size:9px;
+      font-weight:900;
+    }
+    .risk-block .feedback-icon{
+      color:#8a501c;
+      background:#f4e4cd;
+    }
+    .action-block .feedback-icon{
+      color:#315f45;
+      background:#dff0e5;
+    }
+    .feedback-section-title strong{
+      display:block;
+      font-size:11px;
+    }
+    .feedback-section-title small{
+      display:block;
+      margin-top:2px;
+      color:var(--muted);
+      font-size:8px;
+    }
+    .feedback-summary>p{
+      margin:0;
+      color:#435148;
+      font-size:11px;
+      line-height:1.75;
+    }
+    .feedback-evidence{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:12px;
+    }
+    .feedback-evidence span{
+      padding:5px 8px;
+      border:1px solid #dce5df;
+      border-radius:999px;
+      color:#607067;
+      background:#fff;
+      font-size:8px;
+    }
+    .feedback-block ul{
+      display:grid;
+      gap:8px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+    .feedback-block li{
+      position:relative;
+      padding-left:15px;
+      color:#4d5b52;
+      font-size:10px;
+      line-height:1.7;
+    }
+    .feedback-block li::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:.68em;
+      width:6px;
+      height:6px;
+      border-radius:50%;
+      background:#c37a31;
+    }
+    .action-block li::before{
+      background:var(--brand);
+    }
+    .feedback-empty{
+      margin:0;
+      color:var(--muted);
+      font-size:10px;
+      line-height:1.65;
+    }
+    .feedback-boundary{
+      color:#69756d;
+      background:#fafbfa;
+    }
+    .feedback-boundary strong{
+      display:block;
+      margin-bottom:6px;
+      color:#4e5b53;
+      font-size:9px;
+    }
+    .feedback-boundary p{
+      margin:0;
+      font-size:8px;
+      line-height:1.7;
+    }
+    @media(max-width:1100px){
+      .analysis-detail-split{grid-template-columns:1fr}
+      .feedback-side{
+        position:static;
+        max-height:none;
+      }
+    }
+    /* v11：行动型总览，减少装饰性大卡片 */
+    #overview .container{
+      max-width:1440px;
+    }
+    #overview .page-heading{
+      margin-bottom:16px;
+    }
+    .overview-session-bar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:12px;
+      padding:17px 19px;
+      border:1px solid var(--line);
+      border-radius:17px;
+      background:#fff;
+    }
+    .overview-session-copy span{
+      display:block;
+      color:var(--muted);
+      font-size:9px;
+      font-weight:850;
+      letter-spacing:.05em;
+    }
+    .overview-session-copy strong{
+      display:block;
+      margin-top:4px;
+      font-size:16px;
+    }
+    .overview-session-copy small{
+      display:block;
+      margin-top:4px;
+      color:var(--muted);
+      font-size:9px;
+    }
+    .overview-session-actions{
+      display:flex;
+      gap:8px;
+      flex:0 0 auto;
+    }
+    .overview-kpi-row{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .overview-kpi{
+      min-height:118px;
+      padding:17px 18px;
+      border:1px solid var(--line);
+      border-radius:17px;
+      background:#fff;
+    }
+    .overview-kpi.primary-kpi{
+      border-color:#b8cec0;
+      background:#f2f7f3;
+    }
+    .overview-kpi>span{
+      color:var(--muted);
+      font-size:9px;
+      font-weight:850;
+    }
+    .overview-kpi>div{
+      display:flex;
+      align-items:baseline;
+      gap:6px;
+      margin-top:10px;
+    }
+    .overview-kpi strong{
+      font-size:29px;
+      line-height:1;
+      letter-spacing:-.05em;
+    }
+    .overview-kpi small{
+      color:var(--muted);
+      font-size:10px;
+    }
+    .overview-kpi p{
+      margin:10px 0 0;
+      font-size:9px;
+      line-height:1.5;
+    }
+    .overview-kpi p.positive{color:#2f7252}
+    .overview-kpi p.negative{color:#b45252}
+    .overview-kpi p.neutral{color:var(--muted)}
+    .overview-main-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.65fr) minmax(330px,.75fr);
+      gap:12px;
+      align-items:start;
+    }
+    .overview-bottom-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.4fr) minmax(350px,.7fr);
+      gap:12px;
+      margin-top:12px;
+      align-items:start;
+    }
+    .overview-panel{
+      min-width:0;
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:19px;
+      background:#fff;
+    }
+    .overview-panel-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:14px;
+    }
+    .overview-panel-head h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:-.025em;
+    }
+    .overview-panel-head p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:9px;
+    }
+    .overview-panel-head>span{
+      padding:5px 8px;
+      border-radius:999px;
+      color:#657168;
+      background:#f1f4f1;
+      font-size:8px;
+      white-space:nowrap;
+    }
+    .performance-table{
+      overflow:hidden;
+      border:1px solid #e5eae6;
+      border-radius:14px;
+    }
+    .performance-table-head,
+    .performance-row{
+      display:grid;
+      grid-template-columns:minmax(150px,1.1fr) minmax(145px,1fr) minmax(120px,.75fr) 92px;
+      gap:12px;
+      align-items:center;
+    }
+    .performance-table-head{
+      padding:9px 13px;
+      color:#879189;
+      background:#f7f9f7;
+      font-size:8px;
+      font-weight:850;
+    }
+    .performance-row{
+      width:100%;
+      min-height:70px;
+      padding:11px 13px;
+      border:0;
+      border-top:1px solid #e8ece9;
+      color:var(--text);
+      background:#fff;
+      text-align:left;
+      transition:.15s ease;
+    }
+    .performance-row:first-of-type{border-top:0}
+    .performance-row:hover:not(:disabled){background:#f8faf8}
+    .performance-row.disabled{
+      opacity:.48;
+      cursor:default;
+    }
+    .performance-name strong{
+      display:block;
+      font-size:11px;
+    }
+    .performance-name small{
+      display:block;
+      margin-top:4px;
+      color:var(--muted);
+      font-size:8px;
+    }
+    .performance-score b{
+      display:block;
+      font-size:12px;
+    }
+    .performance-score b small{
+      color:var(--muted);
+      font-size:8px;
+      font-weight:700;
+    }
+    .performance-score>i{
+      display:block;
+      height:5px;
+      margin-top:7px;
+      overflow:hidden;
+      border-radius:999px;
+      background:#edf1ee;
+    }
+    .performance-score em{
+      display:block;
+      height:100%;
+      border-radius:inherit;
+      background:var(--brand);
+    }
+    .performance-time b{
+      display:block;
+      font-size:10px;
+    }
+    .performance-time small{
+      display:block;
+      margin-top:4px;
+      color:var(--muted);
+      font-size:8px;
+    }
+    .performance-status{
+      justify-self:start;
+      padding:5px 8px;
+      border-radius:999px;
+      font-size:8px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .performance-status.good{color:#2f6d4e;background:#e7f2eb}
+    .performance-status.warn{color:#8b621f;background:#fbf1dc}
+    .performance-status.risk{color:#aa4c4c;background:#faeceb}
+    .performance-status.muted{color:#7c8780;background:#f0f2f0}
+    .insight-panel{
+      background:#f8faf8;
+    }
+    .overview-insight-list{
+      display:grid;
+      gap:9px;
+    }
+    .overview-insight{
+      display:grid;
+      grid-template-columns:29px 1fr;
+      gap:10px;
+      padding:13px;
+      border:1px solid #e2e8e3;
+      border-radius:13px;
+      background:#fff;
+    }
+    .insight-order{
+      width:28px;height:28px;
+      display:grid;place-items:center;
+      border-radius:9px;
+      color:#fff;
+      background:var(--brand);
+      font-size:9px;
+      font-weight:900;
+    }
+    .overview-insight.warn .insight-order{background:#bd822f}
+    .overview-insight.risk .insight-order{background:#b75a56}
+    .overview-insight.data .insight-order{background:#637c6c}
+    .overview-insight.progress .insight-order{background:#527b68}
+    .overview-insight strong{
+      display:block;
+      font-size:10px;
+      line-height:1.5;
+    }
+    .overview-insight p{
+      margin:5px 0 8px;
+      color:var(--muted);
+      font-size:9px;
+      line-height:1.6;
+    }
+    .insight-link,
+    .overview-text-button{
+      padding:0;
+      border:0;
+      color:var(--brand);
+      background:transparent;
+      font-size:8px;
+      font-weight:850;
+    }
+    .overview-trend-svg{
+      display:block;
+      width:100%;
+      height:auto;
+    }
+    .overview-svg-label{
+      fill:#7d8881;
+      font-size:9px;
+    }
+    .overview-trend-key{
+      display:flex;
+      justify-content:center;
+      gap:15px;
+      margin-top:4px;
+      color:var(--muted);
+      font-size:8px;
+    }
+    .overview-trend-key span::before{
+      content:"";
+      display:inline-block;
+      width:16px;
+      height:2px;
+      margin-right:5px;
+      vertical-align:middle;
+      background:var(--brand);
+    }
+    .overview-trend-key .target::before{
+      background:repeating-linear-gradient(90deg,#aab4ad 0 5px,transparent 5px 8px);
+    }
+    .overview-empty-chart{
+      min-height:205px;
+      display:grid;
+      place-content:center;
+      gap:7px;
+      border:1px dashed #dbe2dc;
+      border-radius:13px;
+      color:var(--muted);
+      background:#fafcf9;
+      text-align:center;
+    }
+    .overview-empty-chart strong{
+      color:#46544b;
+      font-size:11px;
+    }
+    .overview-empty-chart span{
+      font-size:9px;
+    }
+    .recent-exam-list{
+      overflow:hidden;
+      border:1px solid #e5eae6;
+      border-radius:13px;
+    }
+    .recent-exam-row{
+      width:100%;
+      min-height:57px;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 68px 70px;
+      gap:9px;
+      align-items:center;
+      padding:9px 11px;
+      border:0;
+      border-top:1px solid #e8ece9;
+      color:var(--text);
+      background:#fff;
+      text-align:left;
+    }
+    .recent-exam-row:first-child{border-top:0}
+    .recent-exam-row:hover{background:#f8faf8}
+    .recent-exam-row.active{background:#eef5f0}
+    .recent-exam-row strong{
+      display:block;
+      font-size:9px;
+    }
+    .recent-exam-row small{
+      display:block;
+      margin-top:3px;
+      color:var(--muted);
+      font-size:7px;
+    }
+    .recent-score{
+      font-size:10px;
+      font-weight:800;
+      text-align:right;
+    }
+    .recent-score small{
+      display:inline;
+      margin:0;
+      font-size:7px;
+    }
+    .recent-time{
+      color:var(--muted);
+      font-size:8px;
+      text-align:right;
+    }
+    @media(max-width:1100px){
+      .overview-kpi-row{grid-template-columns:1fr 1fr}
+      .overview-main-grid,.overview-bottom-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:720px){
+      .overview-session-bar{align-items:flex-start;display:grid}
+      .overview-session-actions{width:100%;justify-content:stretch}
+      .overview-session-actions .btn{flex:1;min-width:0}
+      .overview-kpi-row{grid-template-columns:1fr}
+      .performance-table{overflow-x:auto}
+      .performance-table-head,.performance-row{min-width:650px}
+    }
+    /* v12：总览只保留一个主信息和一张题型表 */
+    #overview .container{
+      max-width:1280px;
+    }
+    #overview .page-heading{
+      margin-bottom:18px;
+    }
+    .overview-focus-card{
+      display:grid;
+      grid-template-columns:minmax(220px,.72fr) minmax(210px,.65fr) minmax(360px,1.35fr);
+      min-height:220px;
+      overflow:hidden;
+      border:1px solid #dfe6e1;
+      border-radius:20px;
+      background:#fff;
+    }
+    .overview-focus-score,
+    .overview-focus-time,
+    .overview-focus-diagnosis{
+      padding:28px 30px;
+    }
+    .overview-focus-score,
+    .overview-focus-time{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+    .overview-focus-score{
+      background:#f2f7f3;
+    }
+    .overview-focus-time{
+      border-left:1px solid #e2e8e3;
+    }
+    .overview-focus-score>span,
+    .overview-focus-time>span,
+    .overview-focus-diagnosis>span{
+      color:var(--muted);
+      font-size:10px;
+      font-weight:850;
+      letter-spacing:.04em;
+    }
+    .overview-focus-score>div,
+    .overview-focus-time>div{
+      display:flex;
+      align-items:baseline;
+      gap:8px;
+      margin:13px 0 10px;
+    }
+    .overview-focus-score strong{
+      color:var(--brand);
+      font-size:58px;
+      line-height:.9;
+      letter-spacing:-.075em;
+    }
+    .overview-focus-time strong{
+      font-size:40px;
+      line-height:1;
+      letter-spacing:-.06em;
+    }
+    .overview-focus-score small,
+    .overview-focus-time small{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .overview-focus-score p,
+    .overview-focus-time p{
+      margin:0;
+      font-size:10px;
+    }
+    .overview-focus-score p.positive,
+    .overview-focus-time p.positive{color:#2f7252}
+    .overview-focus-score p.negative,
+    .overview-focus-time p.negative{color:#b45252}
+    .overview-focus-score p.neutral,
+    .overview-focus-time p.neutral{color:var(--muted)}
+    .overview-focus-diagnosis{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      border-left:1px solid #e2e8e3;
+      background:#fff;
+    }
+    .overview-focus-diagnosis h2{
+      margin:11px 0 8px;
+      font-size:22px;
+      line-height:1.35;
+      letter-spacing:-.035em;
+    }
+    .overview-focus-diagnosis p{
+      max-width:560px;
+      margin:0;
+      color:#5e6a63;
+      font-size:11px;
+      line-height:1.75;
+    }
+    .overview-focus-diagnosis.risk h2{color:#a74e4e}
+    .overview-focus-diagnosis.warn h2{color:#8d6420}
+    .overview-primary-link{
+      align-self:flex-start;
+      margin-top:17px;
+      padding:0;
+      border:0;
+      color:var(--brand);
+      background:transparent;
+      font-size:10px;
+      font-weight:850;
+    }
+    .overview-meta-line{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height:54px;
+      margin:10px 0 14px;
+      padding:0 15px;
+      border:1px solid #e1e7e2;
+      border-radius:14px;
+      color:#6d7971;
+      background:#fff;
+      font-size:9px;
+    }
+    .overview-meta-line>i{
+      width:3px;height:3px;
+      border-radius:50%;
+      background:#bdc6c0;
+    }
+    .overview-meta-line>div{
+      display:flex;
+      gap:7px;
+      margin-left:auto;
+    }
+    .overview-meta-action{
+      padding:7px 10px;
+      border:1px solid #dce4de;
+      border-radius:9px;
+      color:#4f5d54;
+      background:#fff;
+      font-size:9px;
+      font-weight:800;
+    }
+    .overview-meta-action.primary{
+      color:#fff;
+      border-color:var(--brand);
+      background:var(--brand);
+    }
+    .overview-simple-panel{
+      padding:20px;
+      border:1px solid #dfe6e1;
+      border-radius:20px;
+      background:#fff;
+    }
+    .overview-simple-head{
+      margin-bottom:14px;
+    }
+    .overview-simple-head h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:-.025em;
+    }
+    .overview-simple-head p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:9px;
+    }
+    .overview-simple-table{
+      overflow:hidden;
+      border:1px solid #e4e9e5;
+      border-radius:13px;
+    }
+    .overview-simple-table-head,
+    .overview-simple-row{
+      display:grid;
+      grid-template-columns:minmax(150px,1.1fr) minmax(120px,.8fr) 95px minmax(150px,1fr) 105px;
+      gap:12px;
+      align-items:center;
+    }
+    .overview-simple-table-head{
+      padding:10px 13px;
+      color:#879189;
+      background:#f7f9f7;
+      font-size:8px;
+      font-weight:850;
+    }
+    .overview-simple-row{
+      width:100%;
+      min-height:66px;
+      padding:11px 13px;
+      border:0;
+      border-top:1px solid #e8ece9;
+      color:var(--text);
+      background:#fff;
+      text-align:left;
+      transition:.14s ease;
+    }
+    .overview-simple-row:hover{
+      background:#f8faf8;
+    }
+    .overview-simple-name strong{
+      display:block;
+      font-size:11px;
+    }
+    .overview-simple-name small,
+    .overview-simple-value small,
+    .overview-simple-time small{
+      display:block;
+      margin-top:3px;
+      color:var(--muted);
+      font-size:8px;
+    }
+    .overview-simple-value,
+    .overview-simple-time{
+      font-size:10px;
+      font-weight:750;
+    }
+    .overview-simple-gap{
+      font-size:10px;
+      font-weight:850;
+    }
+    .overview-simple-gap.positive{color:#2f7252}
+    .overview-simple-gap.negative{color:#b45252}
+    .overview-simple-gap.neutral{color:var(--muted)}
+    .overview-simple-status{
+      justify-self:start;
+      padding:5px 8px;
+      border-radius:999px;
+      font-size:8px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .overview-simple-status.good{color:#2f6d4e;background:#e7f2eb}
+    .overview-simple-status.warn{color:#8b621f;background:#fbf1dc}
+    .overview-simple-status.risk{color:#aa4c4c;background:#faeceb}
+    .overview-simple-status.muted{color:#7c8780;background:#f0f2f0}
+    .overview-no-sections{
+      padding:36px;
+      color:var(--muted);
+      text-align:center;
+      font-size:10px;
+    }
+    @media(max-width:1000px){
+      .overview-focus-card{
+        grid-template-columns:1fr 1fr;
+      }
+      .overview-focus-diagnosis{
+        grid-column:1/-1;
+        border-top:1px solid #e2e8e3;
+        border-left:0;
+      }
+    }
+    @media(max-width:760px){
+      .overview-focus-card{
+        grid-template-columns:1fr;
+      }
+      .overview-focus-time,
+      .overview-focus-diagnosis{
+        border-top:1px solid #e2e8e3;
+        border-left:0;
+      }
+      .overview-meta-line{
+        align-items:flex-start;
+        flex-wrap:wrap;
+        padding:12px 14px;
+      }
+      .overview-meta-line>div{
+        width:100%;
+        margin-left:0;
+      }
+      .overview-meta-action{
+        flex:1;
+      }
+      .overview-simple-table{
+        overflow-x:auto;
+      }
+      .overview-simple-table-head,
+      .overview-simple-row{
+        min-width:690px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div><strong>英一模考册</strong><span>Personal exam log</span></div>
+    </div>
+    <nav class="topnav" aria-label="主导航">
+      <button data-view="overview">总览</button>
+      <button class="active" data-view="editor">逐篇录入</button>
+      <button data-view="analysis">错误分析</button>
+    </nav>
+    <div class="top-actions">
+      <div class="save-state"><i></i><span id="saveText">已自动保存</span></div>
+      <button class="btn ghost small" id="focusBtn">专注模式</button>
+      <button class="btn ghost small" id="exportBtn">导出备份</button>
+      <button class="btn primary small" id="newExamBtn">新建模考</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page" id="overview">
+      <div class="container">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">Exam workspace</div>
+            <h1>模考总览</h1>
+            <p>只看当前场次：成绩、用时和最需要处理的问题。</p>
+          </div>
+          <select class="select" id="examPicker" style="width:260px"></select>
+        </div>
+        <div id="overviewContent"></div>
+      </div>
+    </section>
+
+    <section class="page active" id="editor">
+      <div class="editor-shell">
+        <aside class="paper-nav card">
+          <div class="nav-title exam-switcher">
+            <label for="editorExamPicker">当前模考</label>
+            <select id="editorExamPicker" class="select"></select>
+            <span id="examCountText">共 1 场模考 · 自动保存</span>
+          </div>
+          <div class="page-list" id="pageList"></div>
+        </aside>
+
+        <section class="paper-editor">
+          <article class="paper-sheet">
+            <header class="paper-head">
+              <div>
+                <div class="paper-kicker" id="pageKicker">Basic setup</div>
+                <h1 id="pageTitle">本次模考</h1>
+                <p id="pageDescription">填写一次即可，题型和题号已经按英语一固定。</p>
+              </div>
+              <div class="paper-score-badge">
+                <strong id="pageMaxScore">100</strong>
+                <span id="pageRange">总分</span>
+              </div>
+            </header>
+            <div id="pageMetrics"></div>
+            <div class="paper-body" id="paperBody"></div>
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="analysis">
+      <div class="container">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">Learning analytics</div>
+            <h1>分析中心</h1>
+            <p>先选择要回答的问题，再进入图形与明细表。</p>
+          </div>
+        </div>
+        <div id="analysisContent"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<input type="file" id="importFile" accept="application/json" class="hidden" />
+<div class="toast" id="toast">已保存</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'kaoyan_english_one_personal_v3';
+  const ERROR_TYPES = [
+    '单词或短语不认识','熟词僻义','长难句结构','指代关系','逻辑关系',
+    '定位错误','主旨判断','段落功能','作者态度','题干理解',
+    '同义替换未识别','范围扩大','范围缩小','程度绝对化','偷换概念',
+    '无依据推断','因果倒置','局部信息干扰','粗心看错','时间不足',
+    '犹豫后改错','凭常识作答','未回原文验证','其他'
+  ];
+  const QUESTION_TYPES = ['细节题','推断题','主旨题','态度题','词义题','例证题','目的题','句子理解题','其他'];
+  const DIFFICULTY_LOOKUP = {
+    2011:{value:0.4562,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2012:{value:0.5089,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2013:{value:0.4764,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2014:{value:0.4919,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2015:{value:0.4666,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2016:{value:0.5484,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2017:{value:0.5393,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2018:{value:0.4860,source:'根据公开的六部分难度系数，按英一各部分分值加权推算'},
+    2019:{value:0.4859,source:'公开资料转引高教社试题分析：全国平均分 48.59'},
+    2020:{value:0.4915,source:'公开资料转引高教社考试大纲解析：全国平均分 49.15'},
+    2021:{value:0.4704,source:'教育部考试分析转引：全国平均分 47.04'}
+  };
+
+  function difficultyForYear(year){
+    return DIFFICULTY_LOOKUP[Number(year)] || null;
+  }
+
+  function examDifficulty(exam){
+    if(exam.difficultyCoefficient!==null &&
+       exam.difficultyCoefficient!==undefined &&
+       Number.isFinite(Number(exam.difficultyCoefficient))){
+      return {
+        value:Number(exam.difficultyCoefficient),
+        source:exam.difficultySource || '按年份自动匹配'
+      };
+    }
+    return difficultyForYear(exam.year);
+  }
+
+  const PAGE_DEFS = [
+    {id:'setup', group:'设置', short:'本次设置', title:'本次设置', kicker:'', desc:'选择年份和本次实际作答的题型。', range:'', max:100, kind:'setup'},
+    {id:'cloze', group:'英语知识运用', short:'完形填空', title:'完形填空', kicker:'Section I · Use of English', desc:'第 1—20 题，每题 0.5 分，共 10 分。', range:'1—20', max:10, kind:'cloze', qStart:1, qEnd:20, choices:['A','B','C','D']},
+    {id:'read1', group:'阅读理解 A', short:'Text 1', title:'阅读 Text 1', kicker:'Section II · Part A', desc:'第 21—25 题，每题 2 分，本篇共 10 分。', range:'21—25', max:10, kind:'reading', qStart:21, qEnd:25, choices:['A','B','C','D']},
+    {id:'read2', group:'阅读理解 A', short:'Text 2', title:'阅读 Text 2', kicker:'Section II · Part A', desc:'第 26—30 题，每题 2 分，本篇共 10 分。', range:'26—30', max:10, kind:'reading', qStart:26, qEnd:30, choices:['A','B','C','D']},
+    {id:'read3', group:'阅读理解 A', short:'Text 3', title:'阅读 Text 3', kicker:'Section II · Part A', desc:'第 31—35 题，每题 2 分，本篇共 10 分。', range:'31—35', max:10, kind:'reading', qStart:31, qEnd:35, choices:['A','B','C','D']},
+    {id:'read4', group:'阅读理解 A', short:'Text 4', title:'阅读 Text 4', kicker:'Section II · Part A', desc:'第 36—40 题，每题 2 分，本篇共 10 分。', range:'36—40', max:10, kind:'reading', qStart:36, qEnd:40, choices:['A','B','C','D']},
+    {id:'newtype', group:'阅读理解 B', short:'新题型', title:'新题型', kicker:'Section II · Part B', desc:'第 41—45 题，每题 2 分，共 10 分。选项范围按 A—G 记录。', range:'41—45', max:10, kind:'reading', qStart:41, qEnd:45, choices:['A','B','C','D','E','F','G']},
+    {id:'translation', group:'阅读理解 C', short:'翻译', title:'英译汉', kicker:'Section II · Part C', desc:'第 46—50 题，共 5 个划线句，每句 2 分，共 10 分。', range:'46—50', max:10, kind:'translation', qStart:46, qEnd:50},
+    {id:'writingA', group:'写作', short:'小作文', title:'写作 A', kicker:'Section III · Part A', desc:'第 51 题，应用文写作，共 10 分。', range:'51', max:10, kind:'writing'},
+    {id:'writingB', group:'写作', short:'大作文', title:'写作 B', kicker:'Section III · Part B', desc:'第 52 题，短文写作，共 20 分。', range:'52', max:20, kind:'writing'}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const esc = (s='') => String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const n = v => v === '' || v === null || v === undefined ? null : Number(v);
+  const fmt = (v,suffix='') => v === null || v === undefined || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(Number(v)%1?1:0)}${suffix}`;
+  const normalize = v => String(v||'').trim().toUpperCase();
+
+  function makeQuestions(def){
+    const arr=[];
+    for(let q=def.qStart;q<=def.qEnd;q++){
+      arr.push({
+        no:q,userAnswer:'',correctAnswer:'',questionType:'',
+        errorType:'',analysis:'',reason:'',evidence:'',note:'',score:null
+      });
+    }
+    return arr;
+  }
+
+  function makeExam(year=new Date().getFullYear()){
+    const pages={};
+    PAGE_DEFS.filter(x=>x.id!=='setup').forEach(def=>{
+      pages[def.id]={
+        active:!['writingA','writingB'].includes(def.id),
+        targetScore:null,actualScore:null,targetTime:null,actualTime:null,
+        topic:'',note:'',questions:def.qStart?makeQuestions(def):[]
+      };
+    });
+    pages.cloze.targetScore=7; pages.cloze.actualScore=7.5; pages.cloze.actualTime=7;
+    pages.newtype.targetScore=8; pages.newtype.actualScore=8; pages.newtype.actualTime=7;
+    pages.translation.targetScore=7; pages.translation.actualScore=5.5; pages.translation.actualTime=17;
+    const difficulty=difficultyForYear(year);
+    return {
+      id:uid(), year, title:'英语模考总结', date:'',
+      difficultyCoefficient:difficulty?.value??null,
+      difficultySource:difficulty?.source??'',
+      note:'', currentPage:'setup',
+      groupFallback:{
+        reading:{targetScore:34,actualScore:28,targetTime:null,actualTime:89}
+      },
+      pages
+    };
+  }
+
+  let state;
+  try{state=JSON.parse(localStorage.getItem(STORAGE_KEY));}catch{}
+  if(!state || !Array.isArray(state.exams) || !state.exams.length){
+    const exam=makeExam(2026);
+    state={currentExamId:exam.id,exams:[exam]};
+  }
+
+  state.exams.forEach(exam=>{
+    const difficulty=difficultyForYear(exam.year);
+    if((exam.difficultyCoefficient===null || exam.difficultyCoefficient===undefined) && difficulty){
+      exam.difficultyCoefficient=difficulty.value;
+      exam.difficultySource=difficulty.source;
+    }
+  });
+
+  function currentExam(){
+    return state.exams.find(x=>x.id===state.currentExamId) || state.exams[0];
+  }
+  function currentDef(){
+    return PAGE_DEFS.find(x=>x.id===currentExam().currentPage) || PAGE_DEFS[0];
+  }
+  function save(show=false){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    $('saveText').textContent='已自动保存';
+    if(show) toast('已保存');
+  }
+  function toast(msg){
+    const el=$('toast');el.textContent=msg;el.classList.add('show');
+    clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1500);
+  }
+  function answerResult(q){
+    if(!q.userAnswer || !q.correctAnswer) return null;
+    return normalize(q.userAnswer)===normalize(q.correctAnswer);
+  }
+  function pageAutoScore(def,page){
+    if(!def.qStart) return null;
+    if(def.kind==='translation'){
+      const vals=page.questions.map(q=>q.score).filter(v=>v!==null&&v!=='');
+      return vals.length===page.questions.length ? vals.reduce((a,b)=>a+Number(b),0) : null;
+    }
+    const results=page.questions.map(answerResult);
+    if(results.some(x=>x===null)) return null;
+    const per=def.kind==='cloze'?.5:2;
+    return results.filter(Boolean).length*per;
+  }
+  function pageEffectiveScore(def,page){
+    const auto=pageAutoScore(def,page);
+    return auto!==null ? auto : page.actualScore;
+  }
+  function pageStatus(def,page){
+    if(def.id==='setup') return 'done';
+    if(!page.active) return 'off';
+    const score=pageEffectiveScore(def,page);
+    const hasQuestion=page.questions.some(q=>q.userAnswer||q.correctAnswer||q.score!==null||q.reason||q.evidence);
+    if(score!==null && (hasQuestion || page.actualTime!==null)) return 'done';
+    if(hasQuestion || score!==null || page.actualTime!==null || page.topic || page.note) return 'progress';
+    return 'empty';
+  }
+  function readingSummary(exam,key){
+    const ids=['read1','read2','read3','read4'];
+    if(key==='targetTime' || key==='actualTime'){
+      return exam.groupFallback.reading[key];
+    }
+    const vals=ids.map(id=>{
+      const page=exam.pages[id];
+      if(key==='actualScore'){
+        const def=PAGE_DEFS.find(x=>x.id===id);
+        return pageEffectiveScore(def,page);
+      }
+      return page[key];
+    }).filter(v=>v!==null&&v!==undefined);
+    if(vals.length===4) return vals.reduce((a,b)=>a+Number(b),0);
+    return exam.groupFallback.reading[key];
+  }
+  function summaries(exam){
+    const groups=[
+      {id:'cloze',name:'完形填空',max:10,range:'1—20',pages:['cloze']},
+      {id:'reading',name:'传统阅读',max:40,range:'21—40',pages:['read1','read2','read3','read4']},
+      {id:'newtype',name:'新题型',max:10,range:'41—45',pages:['newtype']},
+      {id:'translation',name:'翻译',max:10,range:'46—50',pages:['translation']},
+      {id:'writingA',name:'小作文',max:10,range:'51',pages:['writingA']},
+      {id:'writingB',name:'大作文',max:20,range:'52',pages:['writingB']}
+    ];
+    return groups.map(g=>{
+      const active=g.pages.some(id=>exam.pages[id].active);
+      let target,actual,targetTime,actualTime;
+      if(g.id==='reading'){
+        target=readingSummary(exam,'targetScore');
+        actual=readingSummary(exam,'actualScore');
+        targetTime=readingSummary(exam,'targetTime');
+        actualTime=readingSummary(exam,'actualTime');
+      }else{
+        const p=exam.pages[g.pages[0]],d=PAGE_DEFS.find(x=>x.id===g.pages[0]);
+        target=p.targetScore;actual=pageEffectiveScore(d,p);targetTime=p.targetTime;actualTime=p.actualTime;
+      }
+      return {...g,active,target,actual,targetTime,actualTime};
+    });
+  }
+  function overall(exam){
+    const s=summaries(exam).filter(x=>x.active);
+    const sum=k=>{
+      const vals=s.map(x=>x[k]).filter(v=>v!==null&&v!==undefined);
+      return vals.length ? vals.reduce((a,b)=>a+Number(b),0) : null;
+    };
+    return {
+      max:s.reduce((a,b)=>a+b.max,0),
+      target:sum('target'),actual:sum('actual'),
+      targetTime:sum('targetTime'),actualTime:sum('actualTime')
+    };
+  }
+  function completion(exam){
+    const defs=PAGE_DEFS.filter(d=>d.id!=='setup' && exam.pages[d.id].active);
+    const done=defs.filter(d=>pageStatus(d,exam.pages[d.id])==='done').length;
+    return {done,total:defs.length,pct:defs.length?done/defs.length*100:0};
+  }
+
+  function switchView(view){
+    document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===view));
+    document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));
+    if(view==='overview') renderOverview();
+    if(view==='analysis') renderAnalysis();
+  }
+
+  function examDisplayName(exam){
+    const sameYear=state.exams.filter(x=>Number(x.year)===Number(exam.year));
+    const index=sameYear.findIndex(x=>x.id===exam.id)+1;
+    return `${exam.year} · 第 ${Math.max(1,index)} 次`;
+  }
+
+  function renderExamPicker(){
+    const exam=currentExam();
+    const ordered=state.exams.slice().sort((a,b)=>{
+      if(Number(b.year)!==Number(a.year)) return Number(b.year)-Number(a.year);
+      return state.exams.indexOf(b)-state.exams.indexOf(a);
+    });
+    const options=ordered.map(e=>`<option value="${e.id}">${esc(examDisplayName(e))} · 英语一</option>`).join('');
+
+    $('examPicker').innerHTML=options;
+    $('examPicker').value=exam.id;
+
+    $('editorExamPicker').innerHTML=options;
+    $('editorExamPicker').value=exam.id;
+
+    $('examCountText').textContent=`共 ${state.exams.length} 场模考 · 自动保存`;
+  }
+
+  function renderPageList(){
+    const exam=currentExam();
+    let lastGroup='';
+    $('pageList').innerHTML=PAGE_DEFS.map((def,index)=>{
+      const group=def.group!==lastGroup?`<div class="group-label">${esc(def.group)}</div>`:'';
+      lastGroup=def.group;
+      const page=def.id==='setup'?null:exam.pages[def.id];
+      const status=def.id==='setup'?'done':pageStatus(def,page);
+      const dot=status==='done'?'done':status==='progress'?'progress':'';
+      return `${group}<button class="${exam.currentPage===def.id?'active':''}" data-page-id="${def.id}">
+        <span class="num">${String(index).padStart(2,'0')}</span>
+        <span><strong>${esc(def.short)}</strong><small>${def.id==='setup'?'年份与范围':`题号 ${def.range}`}</small></span>
+        <i class="status-dot ${dot}"></i>
+      </button>`;
+    }).join('');
+  }
+
+  function renderEditor(){
+    renderExamPicker();
+    renderPageList();
+    const exam=currentExam(),def=currentDef(),page=def.id==='setup'?null:exam.pages[def.id];
+    $('pageKicker').textContent=def.kicker;
+    $('pageKicker').classList.toggle('hidden',def.id==='setup');
+    $('pageTitle').textContent=def.title;
+    $('pageDescription').textContent=def.desc;
+    $('pageMaxScore').textContent=def.max;
+    $('pageRange').textContent=`题号 ${def.range}`;
+    document.querySelector('.paper-score-badge').classList.toggle('hidden',def.id==='setup');
+    document.querySelector('.paper-sheet').classList.toggle('setup-sheet',def.id==='setup');
+    if(def.kind==='setup') renderSetup(exam);
+    if(def.kind==='cloze') renderCloze(def,page);
+    if(def.kind==='reading') renderReading(def,page);
+    if(def.kind==='translation') renderTranslation(def,page);
+    if(def.kind==='writing') renderWriting(def,page);
+    renderAside(def,page);
+    activateAutoGrow();
+  }
+
+  function renderSetup(exam){
+    const types=[
+      ['cloze','完形填空','题号 1—20','10 分'],
+      ['read1','传统阅读','题号 21—40','40 分'],
+      ['newtype','新题型','题号 41—45','10 分'],
+      ['translation','翻译','题号 46—50','10 分'],
+      ['writingA','小作文','题号 51','10 分'],
+      ['writingB','大作文','题号 52','20 分']
+    ];
+
+    $('paperBody').innerHTML=`
+      <section class="simple-setup">
+        <div class="simple-setting-row">
+          <div class="setting-copy">
+            <strong>年份</strong>
+            <span>同一年可以新建多场，系统会自动标记第几次。</span>
+          </div>
+          <input class="input setup-year-input" id="setupYear" type="number" min="2000" max="2100" value="${exam.year}">
+        </div>
+
+        <div class="setup-divider"></div>
+
+        <div class="type-setting">
+          <div class="simple-setting-title">
+            <strong>考了哪些题型</strong>
+            <span>只勾选这次实际完成的部分。</span>
+          </div>
+
+          <div class="type-choice-grid">
+            ${types.map(([id,name,range,score])=>{
+              const active=id==='read1'
+                ? ['read1','read2','read3','read4'].some(x=>exam.pages[x].active)
+                : exam.pages[id].active;
+
+              return `
+                <label class="type-choice ${active?'selected':''}">
+                  <input type="checkbox" data-toggle-section="${id}" ${active?'checked':''}>
+                  <span class="choice-check">${active?'✓':''}</span>
+                  <span class="choice-copy">
+                    <strong>${name}</strong>
+                    <small>${range} · ${score}</small>
+                  </span>
+                </label>`;
+            }).join('')}
+          </div>
+        </div>
+      </section>`;
+
+    $('setupYear').addEventListener('input',()=>{
+      const year=Number($('setupYear').value);
+      if(!year) return;
+      exam.year=year;
+      exam.title=`${year} 英语一`;
+      const difficulty=difficultyForYear(year);
+      exam.difficultyCoefficient=difficulty?.value??null;
+      exam.difficultySource=difficulty?.source??'';
+      save();
+      renderExamPicker();
+      renderPageList();
+    });
+
+    document.querySelectorAll('[data-toggle-section]').forEach(el=>{
+      el.addEventListener('change',()=>{
+        const id=el.dataset.toggleSection;
+
+        if(id==='read1'){
+          ['read1','read2','read3','read4'].forEach(x=>{
+            exam.pages[x].active=el.checked;
+          });
+        }else{
+          exam.pages[id].active=el.checked;
+        }
+
+        save();
+        renderSetup(exam);
+        renderPageList();
+        renderAside(currentDef(),null);
+      });
+    });
+  }
+
+  function combinedAnalysis(q){
+    if(q.analysis) return q.analysis;
+    return [q.reason,q.evidence,q.note].filter(Boolean).join('\n\n');
+  }
+
+  function choiceOptions(choices,current){
+    return `<option value="">—</option>`+choices.map(c=>`<option ${current===c?'selected':''}>${c}</option>`).join('');
+  }
+  function errorOptions(current){
+    return `<option value="">选择错误类型</option>`+ERROR_TYPES.map(x=>`<option ${current===x?'selected':''}>${x}</option>`).join('');
+  }
+  function typeOptions(current){
+    return `<option value="">题目类型</option>`+QUESTION_TYPES.map(x=>`<option ${current===x?'selected':''}>${x}</option>`).join('');
+  }
+
+  function renderCloze(def,page){
+    $('paperBody').innerHTML=`
+      <div class="instruction">完形按题填写答案。每道题只保留一个完整分析框，需要时展开；本题的判断过程、上下文依据和最终结论都写在同一处。</div>
+      <div class="passage-note">
+        <div class="field"><label>文章主题或关键词</label><input class="input page-topic" value="${esc(page.topic||'')}" placeholder="例如：人工智能与就业"></div>
+        <div class="field"><label>完形整体用时</label><input class="input page-time-inline" type="number" value="${page.actualTime??''}" placeholder="分钟"></div>
+      </div>
+      <div class="question-grid">
+        ${page.questions.map(q=>{
+          const r=answerResult(q);
+          const analysis=combinedAnalysis(q);
+          return `<div class="compact-question" data-q="${q.no}">
+            <div class="compact-q-head"><strong>${q.no}</strong><span class="result-mark ${r===true?'ok':r===false?'wrong':''}">${r===true?'✓':r===false?'×':'·'}</span></div>
+            <div class="compact-answer">
+              <label>我的<select data-field="userAnswer">${choiceOptions(def.choices,q.userAnswer)}</select></label>
+              <label>答案<select data-field="correctAnswer">${choiceOptions(def.choices,q.correctAnswer)}</select></label>
+            </div>
+            <div style="margin-top:8px"><select class="select" data-field="errorType" style="padding:8px;font-size:10px">${errorOptions(q.errorType)}</select></div>
+            <details class="cloze-analysis" ${r===false||analysis?'open':''}>
+              <summary>${analysis?'编辑完整分析':'写完整分析'}</summary>
+              <div class="analysis-editor compact-editor">
+                <div class="analysis-editor-head"><strong>第 ${q.no} 题分析</strong><span>自动保存</span></div>
+                <textarea class="auto-grow" data-field="analysis" placeholder="写下你的完整判断过程、上下文依据、错误原因和以后如何避免。">${esc(analysis)}</textarea>
+              </div>
+            </details>
+          </div>`;
+        }).join('')}
+      </div>`;
+    bindPageCommon(page);
+    bindQuestions(def,page);
+  }
+
+  function renderReading(def,page){
+    const isTraditional=['read1','read2','read3','read4'].includes(def.id);
+    $('paperBody').innerHTML=`
+      <div class="instruction">${isTraditional?'Text 1—4 共用“传统阅读”整体用时，不再分别给每篇计时。每道题只保留一个完整分析框。':'新题型使用 A—G；本页作为一个题型统一计时，每道题只保留一个完整分析框。'}</div>
+      <div class="passage-note single-note">
+        <div class="field"><label>文章主题或关键词</label><input class="input page-topic" value="${esc(page.topic||'')}" placeholder="例如：学术出版、气候政策"></div>
+      </div>
+      <div class="question-list">
+        ${page.questions.map(q=>{
+          const r=answerResult(q);
+          const analysis=combinedAnalysis(q);
+          return `<article class="question-card" data-q="${q.no}">
+            <div class="question-main">
+              <div class="q-number">${q.no}</div>
+              <div class="answer-fields">
+                <div class="field"><label>我的答案</label><select class="select" data-field="userAnswer">${choiceOptions(def.choices,q.userAnswer)}</select></div>
+                <div class="field"><label>正确答案</label><select class="select" data-field="correctAnswer">${choiceOptions(def.choices,q.correctAnswer)}</select></div>
+                <div class="field"><label>题目类型</label><select class="select" data-field="questionType">${typeOptions(q.questionType)}</select></div>
+                <div class="field"><label>主要错误</label><select class="select" data-field="errorType" ${r===true?'disabled':''}>${errorOptions(q.errorType)}</select></div>
+              </div>
+              <span class="result-mark ${r===true?'ok':r===false?'wrong':''}">${r===true?'✓':r===false?'×':'·'}</span>
+            </div>
+            <div class="analysis-editor">
+              <div class="analysis-editor-head">
+                <strong>第 ${q.no} 题完整分析</strong>
+                <span>题干 · 定位 · 选项 · 原文依据 · 结论</span>
+              </div>
+              <textarea class="auto-grow" data-field="analysis" placeholder="在这里写完整分析。可以直接粘贴原文，再记录定位过程、每个选项的判断、错误原因以及以后遇到同类题的判断步骤。">${esc(analysis)}</textarea>
+            </div>
+          </article>`;
+        }).join('')}
+      </div>`;
+    bindPageCommon(page);
+    bindQuestions(def,page);
+  }
+
+  function renderTranslation(def,page){
+    $('paperBody').innerHTML=`
+      <div class="instruction">翻译按整个题型统一计时。每句记录 0—2 分，并在一个分析框中写译文问题、参考表达和修改结论。</div>
+      <div class="passage-note">
+        <div class="field"><label>文章主题或关键词</label><input class="input page-topic" value="${esc(page.topic||'')}" placeholder="例如：文化政策"></div>
+        <div class="field"><label>翻译整体用时</label><input class="input page-time-inline" type="number" value="${page.actualTime??''}" placeholder="分钟"></div>
+      </div>
+      <div class="translation-list">
+        ${page.questions.map(q=>{
+          const analysis=combinedAnalysis(q);
+          return `<article class="translation-card" data-q="${q.no}">
+            <div class="translation-top">
+              <div class="q-number">${q.no}</div>
+              <div class="field"><label>本句主要问题</label><select class="select" data-field="errorType">${errorOptions(q.errorType)}</select></div>
+              <div class="score-step"><label>得分 0—2</label><input class="input" data-field="score" type="number" min="0" max="2" step="0.5" value="${q.score??''}"></div>
+            </div>
+            <div class="analysis-editor translation-editor">
+              <div class="analysis-editor-head"><strong>第 ${q.no} 句分析</strong><span>原译 · 问题 · 修正</span></div>
+              <textarea class="auto-grow" data-field="analysis" placeholder="记录自己的译文、失分原因、句子结构判断和修改后的表达。">${esc(analysis)}</textarea>
+            </div>
+          </article>`;
+        }).join('')}
+      </div>`;
+    bindPageCommon(page);
+    bindQuestions(def,page);
+  }
+
+  function renderWriting(def,page){
+    $('paperBody').innerHTML=`
+      <div class="instruction">作文只保留分数、用时和问题清单，不拆成大量输入框。${def.id==='writingA'?'本页对应第 51 题，小作文满分 10 分。':'本页对应第 52 题，大作文满分 20 分。'}</div>
+      <div class="writing-card">
+        <div class="writing-score">
+          <div class="field"><label>实际得分</label><input class="input page-actual-score" type="number" min="0" max="${def.max}" step="0.5" value="${page.actualScore??''}"></div>
+          <div class="field"><label>实际用时</label><input class="input page-time-inline" type="number" min="0" value="${page.actualTime??''}" placeholder="分钟"></div>
+          <div class="field"><label>题目主题</label><input class="input page-topic" value="${esc(page.topic||'')}" placeholder="应用文类型或图画主题"></div>
+        </div>
+        <div class="writing-note field"><label>主要问题与修改重点</label><textarea class="textarea page-note" style="min-height:190px" placeholder="内容完整性、结构、语言准确性、句式、拼写等">${esc(page.note||'')}</textarea></div>
+      </div>`;
+    bindPageCommon(page);
+    document.querySelector('.page-actual-score')?.addEventListener('input',e=>{page.actualScore=n(e.target.value);save();renderAside(def,page);renderPageList();});
+  }
+
+  function activateAutoGrow(){
+    document.querySelectorAll('textarea.auto-grow').forEach(el=>{
+      const grow=()=>{
+        el.style.height='auto';
+        const min=Number.parseFloat(getComputedStyle(el).minHeight)||120;
+        el.style.height=Math.max(min,el.scrollHeight+2)+'px';
+      };
+      grow();
+      el.addEventListener('input',grow);
+    });
+  }
+
+  function bindPageCommon(page){
+    document.querySelector('.page-topic')?.addEventListener('input',e=>{page.topic=e.target.value;save();});
+    document.querySelector('.page-note')?.addEventListener('input',e=>{page.note=e.target.value;save();});
+    document.querySelector('.page-time-inline')?.addEventListener('input',e=>{page.actualTime=n(e.target.value);save();renderAside(currentDef(),page);renderPageList();});
+  }
+
+  function bindQuestions(def,page){
+    document.querySelectorAll('[data-q]').forEach(card=>{
+      const q=page.questions.find(x=>x.no===Number(card.dataset.q));
+      card.querySelectorAll('[data-field]').forEach(el=>{
+        el.addEventListener('change',()=>{
+          const f=el.dataset.field;
+          q[f]=f==='score'?n(el.value):el.value;
+          if(answerResult(q)===true){q.errorType='';}
+          save();
+          renderEditor();
+        });
+        if(el.tagName==='TEXTAREA'||el.tagName==='INPUT'){
+          el.addEventListener('input',()=>{
+            const f=el.dataset.field;
+            q[f]=f==='score'?n(el.value):el.value;
+            save();
+            if(f==='score'){renderAside(def,page);renderPageList();}
+          });
+        }
+      });
+    });
+  }
+
+  function renderAside(def,page){
+    const host=$('pageMetrics');
+    if(!host) return;
+    const exam=currentExam();
+
+    if(def.id==='setup'){
+      host.innerHTML='';
+      return;
+    }
+
+    const score=pageEffectiveScore(def,page);
+    const traditionalReading=['read1','read2','read3','read4'].includes(def.id);
+    const timeStore=traditionalReading?exam.groupFallback.reading:page;
+    const timeLabel=traditionalReading?'传统阅读整体':'本题型';
+
+    host.innerHTML=`
+      <section class="page-metrics">
+        <div class="page-metric-summary">
+          <span>${traditionalReading?'本篇得分':'本页得分'}</span>
+          <strong>${fmt(score)} <small>/ ${def.max} 分</small></strong>
+        </div>
+        <div class="field">
+          <label>目标分数</label>
+          <input class="input" id="asideTargetScore" type="number" min="0" max="${def.max}" step="0.5" value="${page.targetScore??''}">
+        </div>
+        ${['cloze','reading'].includes(def.kind)?`
+          <div class="field">
+            <label>手动得分备用</label>
+            <input class="input" id="asideActualScore" type="number" min="0" max="${def.max}" step="0.5" value="${page.actualScore??''}">
+          </div>`:''}
+        <div class="field">
+          <label>${timeLabel}目标时间</label>
+          <input class="input" id="asideTargetTime" type="number" min="0" value="${timeStore.targetTime??''}" placeholder="分钟">
+        </div>
+        <div class="field">
+          <label>${timeLabel}实际用时</label>
+          <input class="input" id="asideActualTime" type="number" min="0" value="${timeStore.actualTime??''}" placeholder="分钟">
+        </div>
+      </section>
+      ${traditionalReading?'<div class="metrics-note">Text 1—4 共用同一组阅读时间。</div>':''}`;
+
+    $('asideTargetScore').addEventListener('input',e=>{
+      page.targetScore=n(e.target.value);
+      save();
+    });
+    $('asideActualScore')?.addEventListener('input',e=>{
+      page.actualScore=n(e.target.value);
+      save();
+      renderAside(def,page);
+      renderPageList();
+    });
+    $('asideTargetTime').addEventListener('input',e=>{
+      timeStore.targetTime=n(e.target.value);
+      save();
+    });
+    $('asideActualTime').addEventListener('input',e=>{
+      timeStore.actualTime=n(e.target.value);
+      save();
+      document.querySelector('.page-time-inline') &&
+        (document.querySelector('.page-time-inline').value=e.target.value);
+      renderPageList();
+    });
+  }
+
+  function gotoPage(id){
+    currentExam().currentPage=id;
+    save();
+    renderEditor();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function overviewScoreTrend(exams){
+    const rows=exams.map(exam=>{
+      const o=overall(exam);
+      return {
+        exam,
+        label:examDisplayName(exam),
+        score:o.actual!==null&&o.max?Number(o.actual)/Number(o.max)*100:null,
+        target:o.target!==null&&o.max?Number(o.target)/Number(o.max)*100:null
+      };
+    }).filter(r=>r.score!==null);
+
+    if(rows.length<2){
+      return `<div class="overview-empty-chart">
+        <strong>还没有形成趋势</strong>
+        <span>至少录入两场模考后，才显示跨场次得分率变化。</span>
+      </div>`;
+    }
+
+    const recent=rows.slice(-7);
+    const W=720,H=230,p={l:38,r:18,t:22,b:42};
+    const values=recent.flatMap(r=>[r.score,r.target]).filter(v=>v!==null);
+    const min=Math.max(0,Math.floor((Math.min(...values)-10)/10)*10);
+    const max=Math.min(100,Math.max(min+20,Math.ceil((Math.max(...values)+10)/10)*10));
+    const x=i=>recent.length===1?(p.l+W-p.r)/2:p.l+i*(W-p.l-p.r)/(recent.length-1);
+    const y=v=>H-p.b-(Number(v)-min)/(max-min)*(H-p.t-p.b);
+    const ticks=Array.from({length:5},(_,i)=>min+(max-min)*i/4);
+
+    const linePath=key=>{
+      const pts=recent.map((r,i)=>r[key]===null?null:[x(i),y(r[key])]);
+      const segments=[];
+      let current=[];
+      pts.forEach(pt=>{
+        if(pt) current.push(pt);
+        else if(current.length){segments.push(current);current=[];}
+      });
+      if(current.length) segments.push(current);
+      return segments.map(seg=>seg.map((pt,i)=>(i?'L':'M')+pt[0]+','+pt[1]).join(' ')).join(' ');
+    };
+
+    const actual=linePath('score');
+    const target=linePath('target');
+
+    return `<svg class="overview-trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="最近模考得分率趋势">
+      ${ticks.map(v=>`
+        <line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ece9"/>
+        <text x="${p.l-7}" y="${y(v)+4}" text-anchor="end" class="overview-svg-label">${fmt(v,'%')}</text>
+      `).join('')}
+      ${target?`<path d="${target}" fill="none" stroke="#aab4ad" stroke-width="2" stroke-dasharray="6 5"/>`:''}
+      ${actual?`<path d="${actual}" fill="none" stroke="#245c43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      ${recent.map((r,i)=>`
+        <circle cx="${x(i)}" cy="${y(r.score)}" r="4.5" fill="#fff" stroke="#245c43" stroke-width="3">
+          <title>${esc(r.label)}：${fmt(r.score,'%')}</title>
+        </circle>
+        <text x="${x(i)}" y="${H-17}" text-anchor="middle" class="overview-svg-label">${esc(r.label.replace(' · 第 ','-'))}</text>
+      `).join('')}
+    </svg>
+    <div class="overview-trend-key"><span class="actual">实际得分率</span><span class="target">目标得分率</span></div>`;
+  }
+
+  function overviewSectionStatus(row){
+    if(!row.active) return {text:'未练',className:'muted'};
+    const hasScore=row.actual!==null&&row.target!==null;
+    const hasTime=row.actualTime!==null&&row.targetTime!==null;
+
+    if(hasScore&&hasTime){
+      if(row.actual>=row.target&&row.actualTime<=row.targetTime) return {text:'达标',className:'good'};
+      if(row.actual>=row.target&&row.actualTime>row.targetTime) return {text:'达标但超时',className:'warn'};
+      if(row.actual<row.target&&row.actualTime>row.targetTime) return {text:'低分且超时',className:'risk'};
+      return {text:'分数未达标',className:'risk'};
+    }
+    if(hasScore) return row.actual>=row.target
+      ? {text:'分数达标',className:'good'}
+      : {text:'分数未达标',className:'risk'};
+    return {text:'待补数据',className:'muted'};
+  }
+
+  function overviewInsights(exam,sections,comp){
+    const items=[];
+    const active=sections.filter(x=>x.active);
+
+    const scoreGaps=active
+      .filter(x=>x.actual!==null&&x.target!==null)
+      .map(x=>({...x,gap:Number(x.actual)-Number(x.target)}))
+      .sort((a,b)=>a.gap-b.gap);
+
+    if(scoreGaps.length&&scoreGaps[0].gap<0){
+      const row=scoreGaps[0];
+      items.push({
+        level:'risk',
+        title:`${row.name} 距离目标 ${fmt(Math.abs(row.gap),' 分')}`,
+        text:`当前 ${fmt(row.actual,' 分')}，目标 ${fmt(row.target,' 分')}，是本场最明显的分数缺口。`,
+        action:'打开题型',
+        page:row.pages[0]
+      });
+    }
+
+    const timeRows=active
+      .filter(x=>x.actualTime!==null&&x.targetTime!==null)
+      .map(x=>({...x,ratio:Number(x.actualTime)/Number(x.targetTime)}))
+      .sort((a,b)=>b.ratio-a.ratio);
+
+    if(timeRows.length&&timeRows[0].ratio>1){
+      const row=timeRows[0];
+      items.push({
+        level:'warn',
+        title:`${row.name} 超出目标时间`,
+        text:`实际 ${fmt(row.actualTime,' 分钟')}，目标 ${fmt(row.targetTime,' 分钟')}，超出 ${fmt(row.actualTime-row.targetTime,' 分钟')}。`,
+        action:'查看用时分析',
+        analysis:'time'
+      });
+    }else{
+      const missingTime=active.filter(x=>x.targetTime===null).length;
+      if(missingTime){
+        items.push({
+          level:'data',
+          title:`${missingTime} 个题型尚未设置目标时间`,
+          text:'缺少目标时间时，无法判断做题速度是否真正改善。',
+          action:'继续录入',
+          page:active.find(x=>x.targetTime===null)?.pages[0]
+        });
+      }
+    }
+
+    const wrongRows=analysisQuestionRows([exam]).filter(r=>r.isWrong&&r.errorType!=='未分类');
+    const errorCounts={};
+    wrongRows.forEach(r=>errorCounts[r.errorType]=(errorCounts[r.errorType]||0)+1);
+    const topError=Object.entries(errorCounts).sort((a,b)=>b[1]-a[1])[0];
+
+    if(topError){
+      items.push({
+        level:'risk',
+        title:`最高频错误：${topError[0]}`,
+        text:`本场已经记录 ${topError[1]} 次，建议回看对应题目的完整分析。`,
+        action:'查看错误分析',
+        analysis:'errors'
+      });
+    }
+
+    if(comp.done<comp.total){
+      const firstIncomplete=PAGE_DEFS.find(def=>
+        def.id!=='setup' &&
+        exam.pages[def.id]?.active &&
+        pageStatus(def,exam.pages[def.id])!=='done'
+      );
+      items.push({
+        level:'progress',
+        title:`还有 ${comp.total-comp.done} 个页面未完成`,
+        text:'补齐答案、分数或用时后，总览和分析结果才会完整。',
+        action:'继续录入',
+        page:firstIncomplete?.id
+      });
+    }
+
+    if(!items.length){
+      items.push({
+        level:'good',
+        title:'本场数据已经比较完整',
+        text:'可以进入错误分析，查看跨场次趋势和重复问题。',
+        action:'进入分析中心',
+        analysis:null
+      });
+    }
+
+    return items.slice(0,3);
+  }
+
+  function renderOverview(){
+    renderExamPicker();
+
+    const exam=currentExam();
+    const o=overall(exam);
+    const sections=summaries(exam);
+    const activeSections=sections.filter(x=>x.active);
+    const comp=completion(exam);
+    const difficulty=examDifficulty(exam);
+    const scoreGap=o.actual!==null&&o.target!==null
+      ? Number(o.actual)-Number(o.target)
+      : null;
+    const timeGap=o.actualTime!==null&&o.targetTime!==null
+      ? Number(o.actualTime)-Number(o.targetTime)
+      : null;
+    const insights=overviewInsights(exam,sections,comp);
+    const primary=insights[0] || {
+      level:'good',
+      title:'本场暂无明显异常',
+      text:'数据较完整，可以进入分析中心查看跨场次趋势。',
+      action:'进入分析中心',
+      analysis:null
+    };
+    const firstIncomplete=PAGE_DEFS.find(def=>
+      def.id!=='setup' &&
+      exam.pages[def.id]?.active &&
+      pageStatus(def,exam.pages[def.id])!=='done'
+    );
+
+    const primaryAction=primary.page
+      ? `<button class="overview-primary-link" data-overview-goto="${primary.page}">${primary.action} →</button>`
+      : `<button class="overview-primary-link" data-overview-analysis="${primary.analysis??''}">${primary.action} →</button>`;
+
+    $('overviewContent').innerHTML=`
+      <section class="overview-focus-card">
+        <div class="overview-focus-score">
+          <span>本次成绩</span>
+          <div><strong>${fmt(o.actual)}</strong><small>/ ${fmt(o.target)} 分</small></div>
+          <p class="${scoreGap===null?'neutral':scoreGap>=0?'positive':'negative'}">
+            ${scoreGap===null
+              ? '目标分数尚未完整填写'
+              : scoreGap>=0
+                ? `高于目标 ${fmt(scoreGap,' 分')}`
+                : `距离目标 ${fmt(Math.abs(scoreGap),' 分')}`}
+          </p>
+        </div>
+
+        <div class="overview-focus-time">
+          <span>本次用时</span>
+          <div><strong>${fmt(o.actualTime)}</strong><small>分钟</small></div>
+          <p class="${timeGap===null?'neutral':timeGap<=0?'positive':'negative'}">
+            ${o.targetTime===null
+              ? '目标时间尚未完整填写'
+              : timeGap<=0
+                ? `比目标节省 ${fmt(Math.abs(timeGap),' 分钟')}`
+                : `超出目标 ${fmt(timeGap,' 分钟')}`}
+          </p>
+        </div>
+
+        <div class="overview-focus-diagnosis ${primary.level}">
+          <span>本次最需要处理</span>
+          <h2>${primary.title}</h2>
+          <p>${primary.text}</p>
+          ${primaryAction}
+        </div>
+      </section>
+
+      <section class="overview-meta-line">
+        <span>${esc(examDisplayName(exam))}</span>
+        <i></i>
+        <span>${o.max} 分练习范围</span>
+        <i></i>
+        <span>录入 ${comp.done}/${comp.total}</span>
+        <i></i>
+        <span>难度系数 ${difficulty?difficulty.value.toFixed(4):'—'}</span>
+        <div>
+          <button class="overview-meta-action" data-overview-analysis="score">打开分析中心</button>
+          <button class="overview-meta-action primary" data-overview-goto="${firstIncomplete?.id||'setup'}">${firstIncomplete?'继续录入':'检查设置'}</button>
+        </div>
+      </section>
+
+      <section class="overview-simple-panel">
+        <div class="overview-simple-head">
+          <div>
+            <h2>题型表现</h2>
+            <p>只显示本次计入的题型；点击一行进入对应录入页。</p>
+          </div>
+        </div>
+
+        <div class="overview-simple-table">
+          <div class="overview-simple-table-head">
+            <span>题型</span>
+            <span>实际 / 目标</span>
+            <span>与目标差</span>
+            <span>实际 / 目标用时</span>
+            <span>判断</span>
+          </div>
+
+          ${activeSections.length
+            ? activeSections.map(row=>{
+                const status=overviewSectionStatus(row);
+                const gap=row.actual!==null&&row.target!==null
+                  ? Number(row.actual)-Number(row.target)
+                  : null;
+                return `<button class="overview-simple-row" data-open-section="${row.pages[0]}">
+                  <span class="overview-simple-name">
+                    <strong>${esc(row.name)}</strong>
+                    <small>题号 ${row.range}</small>
+                  </span>
+                  <span class="overview-simple-value">${fmt(row.actual)} <small>/ ${fmt(row.target)}</small></span>
+                  <span class="overview-simple-gap ${gap===null?'neutral':gap>=0?'positive':'negative'}">
+                    ${gap===null?'—':`${gap>=0?'+':''}${fmt(gap,' 分')}`}
+                  </span>
+                  <span class="overview-simple-time">
+                    ${fmt(row.actualTime,' 分钟')}
+                    <small>/ ${fmt(row.targetTime,' 分钟')}</small>
+                  </span>
+                  <span class="overview-simple-status ${status.className}">${status.text}</span>
+                </button>`;
+              }).join('')
+            : `<div class="overview-no-sections">本次尚未选择计入题型。</div>`}
+        </div>
+      </section>`;
+
+    document.querySelectorAll('[data-open-section]').forEach(el=>el.addEventListener('click',()=>{
+      gotoPage(el.dataset.openSection);
+      switchView('editor');
+    }));
+
+    document.querySelectorAll('[data-overview-goto]').forEach(el=>el.addEventListener('click',()=>{
+      gotoPage(el.dataset.overviewGoto);
+      switchView('editor');
+    }));
+
+    document.querySelectorAll('[data-overview-analysis]').forEach(el=>el.addEventListener('click',()=>{
+      analysisFilter.detail=el.dataset.overviewAnalysis || null;
+      switchView('analysis');
+      renderAnalysis();
+    }));
+  }
+
+  let analysisFilter={
+    year:'all',
+    section:'all',
+    errorType:'all',
+    questionType:'all',
+    heatMetric:'score',
+    search:'',
+    detail:null
+  };
+
+  function orderedExams(){
+    return state.exams
+      .map((exam,index)=>({exam,index}))
+      .sort((a,b)=>{
+        const yd=Number(a.exam.year)-Number(b.exam.year);
+        return yd || a.index-b.index;
+      })
+      .map(x=>x.exam);
+  }
+
+  function median(values){
+    const arr=values
+      .filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)))
+      .map(Number)
+      .sort((a,b)=>a-b);
+    if(!arr.length) return null;
+    const mid=Math.floor(arr.length/2);
+    return arr.length%2?arr[mid]:(arr[mid-1]+arr[mid])/2;
+  }
+
+  function mean(values){
+    const arr=values
+      .filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)))
+      .map(Number);
+    return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
+  }
+
+  function sectionGroupName(def){
+    if(['read1','read2','read3','read4'].includes(def.id)) return '传统阅读';
+    return def.short || def.title;
+  }
+
+  function analysisSectionRows(exams){
+    return exams.flatMap(exam=>
+      summaries(exam)
+        .filter(s=>s.active)
+        .map(s=>({
+          exam,
+          examId:exam.id,
+          examLabel:examDisplayName(exam),
+          year:Number(exam.year),
+          sectionId:s.id,
+          sectionName:s.name,
+          max:s.max,
+          target:s.target,
+          actual:s.actual,
+          targetTime:s.targetTime,
+          actualTime:s.actualTime,
+          scoreRate:s.actual!==null&&s.actual!==undefined?s.actual/s.max*100:null,
+          targetRate:s.target!==null&&s.target!==undefined?s.target/s.max*100:null,
+          scoreTargetPct:s.actual!==null&&s.target?Number(s.actual)/Number(s.target)*100:null,
+          timeTargetPct:s.actualTime!==null&&s.targetTime?Number(s.actualTime)/Number(s.targetTime)*100:null,
+          scoreGap:s.actual!==null&&s.target!==null?Number(s.actual)-Number(s.target):null,
+          timeGap:s.actualTime!==null&&s.targetTime!==null?Number(s.actualTime)-Number(s.targetTime):null
+        }))
+    );
+  }
+
+  function questionPoint(def,q){
+    if(def.kind==='cloze') return .5;
+    if(def.kind==='reading') return 2;
+    if(def.kind==='translation') return 2;
+    return 0;
+  }
+
+  function analysisQuestionRows(exams){
+    return exams.flatMap(exam=>
+      PAGE_DEFS
+        .filter(def=>def.qStart && exam.pages[def.id]?.active)
+        .flatMap(def=>{
+          const page=exam.pages[def.id];
+          return page.questions.map(q=>{
+            const result=def.kind==='translation'
+              ? (q.score===null||q.score===undefined?null:Number(q.score)>=2)
+              : answerResult(q);
+            const isWrong=result===false || (!!q.errorType && result!==true);
+            const points=questionPoint(def,q);
+            const lostPoints=!isWrong?0:
+              def.kind==='translation'
+                ? (q.score===null||q.score===undefined?0:Math.max(0,2-Number(q.score)))
+                : points;
+            return {
+              exam,
+              examId:exam.id,
+              examLabel:examDisplayName(exam),
+              year:Number(exam.year),
+              def,
+              page,
+              sectionName:sectionGroupName(def),
+              pageName:def.short,
+              questionNo:q.no,
+              questionType:q.questionType||'未分类',
+              errorType:q.errorType||'未分类',
+              analysis:combinedAnalysis(q).trim(),
+              isWrong,
+              result,
+              lostPoints,
+              points
+            };
+          });
+        })
+    );
+  }
+
+  function filterAnalysisExams(){
+    return orderedExams().filter(exam=>
+      analysisFilter.year==='all' || String(exam.year)===analysisFilter.year
+    );
+  }
+
+  function filterSectionRows(rows){
+    return rows.filter(r=>
+      analysisFilter.section==='all' || r.sectionId===analysisFilter.section
+    );
+  }
+
+  function filterQuestionRows(rows){
+    return rows.filter(r=>
+      (analysisFilter.section==='all' || r.sectionName===analysisFilter.section || r.def.id===analysisFilter.section) &&
+      (analysisFilter.errorType==='all' || r.errorType===analysisFilter.errorType) &&
+      (analysisFilter.questionType==='all' || r.questionType===analysisFilter.questionType)
+    );
+  }
+
+  function scoreTimeScatter(rows){
+    const points=rows.filter(r=>r.scoreTargetPct!==null&&r.timeTargetPct!==null);
+    if(!points.length){
+      return `<div class="analytics-empty">需要同时填写题型的目标分数、实际分数、目标时间和实际用时，才能生成分数—用时象限。</div>`;
+    }
+
+    const W=760,H=390,p={l:52,r:24,t:30,b:48};
+    const maxValue=Math.max(140,...points.flatMap(r=>[r.scoreTargetPct,r.timeTargetPct]));
+    const cap=Math.min(220,Math.ceil(maxValue/20)*20);
+    const x=v=>p.l+Math.max(0,Math.min(cap,v))/cap*(W-p.l-p.r);
+    const y=v=>H-p.b-Math.max(0,Math.min(cap,v))/cap*(H-p.t-p.b);
+    const colors={
+      cloze:'#477a61',reading:'#386985',newtype:'#8a6f3e',
+      translation:'#76558c',writingA:'#a15d59',writingB:'#a15d59'
+    };
+    const ticks=[0,50,100,150,200].filter(v=>v<=cap);
+    const grid=ticks.map(v=>`
+      <line x1="${x(v)}" x2="${x(v)}" y1="${p.t}" y2="${H-p.b}" stroke="#e7ebe8"/>
+      <line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e7ebe8"/>
+      <text x="${x(v)}" y="${H-23}" text-anchor="middle" class="svg-label">${v}%</text>
+      <text x="${p.l-9}" y="${y(v)+4}" text-anchor="end" class="svg-label">${v}%</text>
+    `).join('');
+
+    const circles=points.map((r,i)=>{
+      const cx=x(r.timeTargetPct),cy=y(r.scoreTargetPct);
+      const color=colors[r.sectionId]||'#477a61';
+      return `<g>
+        <circle cx="${cx}" cy="${cy}" r="7" fill="${color}" fill-opacity=".84" stroke="#fff" stroke-width="2">
+          <title>${esc(r.examLabel)} · ${esc(r.sectionName)}
+分数目标达成 ${fmt(r.scoreTargetPct,'%')}
+用时目标占用 ${fmt(r.timeTargetPct,'%')}</title>
+        </circle>
+        ${points.length<=16?`<text x="${cx+9}" y="${cy-8}" class="svg-point-label">${esc(r.examLabel.replace(' · 第 ','-'))} ${esc(r.sectionName)}</text>`:''}
+      </g>`;
+    }).join('');
+
+    return `
+      <div class="quadrant-legend">
+        <span class="good">左上：达标且未超时</span>
+        <span class="warn">右上：达标但超时</span>
+        <span class="fast">左下：较快但未达标</span>
+        <span class="risk">右下：未达标且超时</span>
+      </div>
+      <svg class="analytics-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="分数目标达成率与用时目标占用率散点图">
+        <rect x="${p.l}" y="${p.t}" width="${x(100)-p.l}" height="${y(100)-p.t}" fill="#fbf4df"/>
+        <rect x="${x(100)}" y="${p.t}" width="${W-p.r-x(100)}" height="${y(100)-p.t}" fill="#f8eee6"/>
+        <rect x="${p.l}" y="${y(100)}" width="${x(100)-p.l}" height="${H-p.b-y(100)}" fill="#eaf3ed"/>
+        <rect x="${x(100)}" y="${y(100)}" width="${W-p.r-x(100)}" height="${H-p.b-y(100)}" fill="#f8eeee"/>
+        ${grid}
+        <line x1="${x(100)}" x2="${x(100)}" y1="${p.t}" y2="${H-p.b}" stroke="#59675e" stroke-dasharray="5 5"/>
+        <line x1="${p.l}" x2="${W-p.r}" y1="${y(100)}" y2="${y(100)}" stroke="#59675e" stroke-dasharray="5 5"/>
+        ${circles}
+        <text x="${(p.l+W-p.r)/2}" y="${H-5}" text-anchor="middle" class="svg-axis-title">实际用时 ÷ 目标时间</text>
+        <text transform="translate(14 ${(p.t+H-p.b)/2}) rotate(-90)" text-anchor="middle" class="svg-axis-title">实际分数 ÷ 目标分数</text>
+      </svg>`;
+  }
+
+  function lineChart(rows,metric){
+    const data=rows
+      .filter(r=>r[metric.actual]!==null || r[metric.target]!==null)
+      .map((r,index)=>({
+        label:r.examLabel,
+        actual:r[metric.actual],
+        target:r[metric.target],
+        index
+      }));
+
+    if(!data.length){
+      return `<div class="analytics-empty">${metric.empty}</div>`;
+    }
+
+    const W=720,H=300,p={l:48,r:18,t:26,b:55};
+    const values=data.flatMap(d=>[d.actual,d.target]).filter(v=>v!==null).map(Number);
+    const max=Math.max(metric.minimumMax||100,...values);
+    const top=Math.ceil(max/20)*20;
+    const x=i=>data.length===1?(p.l+W-p.r)/2:p.l+i*(W-p.l-p.r)/(data.length-1);
+    const y=v=>H-p.b-(Number(v)/top)*(H-p.t-p.b);
+    const ticks=Array.from({length:6},(_,i)=>top*i/5);
+    const grid=ticks.map(v=>`
+      <line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e7ebe8"/>
+      <text x="${p.l-8}" y="${y(v)+4}" text-anchor="end" class="svg-label">${fmt(v,'%')}</text>
+    `).join('');
+    const pathFor=key=>{
+      const points=data.map((d,i)=>d[key]===null?null:[x(i),y(d[key])]);
+      const segments=[];
+      let current=[];
+      points.forEach(pt=>{
+        if(pt) current.push(pt);
+        else if(current.length){segments.push(current);current=[];}
+      });
+      if(current.length) segments.push(current);
+      return segments.map(seg=>seg.map((pt,i)=>(i?'L':'M')+pt[0]+','+pt[1]).join(' ')).join(' ');
+    };
+    const actualPath=pathFor('actual'),targetPath=pathFor('target');
+
+    return `<svg class="analytics-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(metric.title)}">
+      ${grid}
+      ${targetPath?`<path d="${targetPath}" fill="none" stroke="#9eaaa2" stroke-width="2" stroke-dasharray="6 5"/>`:''}
+      ${actualPath?`<path d="${actualPath}" fill="none" stroke="#245c43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      ${data.map((d,i)=>d.actual===null?'':`<circle cx="${x(i)}" cy="${y(d.actual)}" r="4.5" fill="#fff" stroke="#245c43" stroke-width="3"><title>${esc(d.label)}：${fmt(d.actual,'%')}</title></circle>`).join('')}
+      ${data.map((d,i)=>`<text x="${x(i)}" y="${H-25}" text-anchor="middle" class="svg-label">${esc(d.label.replace(' · 第 ','-'))}</text>`).join('')}
+    </svg>
+    <div class="chart-key"><span class="actual-key">${esc(metric.actualLabel||'实际')}</span><span class="target-key">${esc(metric.targetLabel||'目标')}</span></div>`;
+  }
+
+  function analysisHeatmap(rows,exams,metric){
+    const sections=['cloze','reading','newtype','translation','writingA','writingB'];
+    const names={cloze:'完形',reading:'阅读',newtype:'新题型',translation:'翻译',writingA:'小作文',writingB:'大作文'};
+    const visibleSections=sections.filter(id=>rows.some(r=>r.sectionId===id));
+    if(!rows.length || !visibleSections.length){
+      return `<div class="analytics-empty">没有可用于热力图的数据。</div>`;
+    }
+
+    const cell=(row)=>{
+      const value=metric==='score'?row?.scoreTargetPct:row?.timeTargetPct;
+      if(value===null||value===undefined) return `<div class="hm-cell empty-cell">—</div>`;
+      let bg,color='#243027';
+      if(metric==='score'){
+        const alpha=Math.max(.10,Math.min(.78,value/140));
+        bg=`rgba(36,92,67,${alpha})`;
+        color=alpha>.46?'#fff':'#243027';
+      }else{
+        const deviation=Math.abs(value-100);
+        if(value>120){bg='rgba(201,95,95,.72)';color='#fff';}
+        else if(deviation<=12){bg='rgba(36,92,67,.68)';color='#fff';}
+        else if(value<80){bg='rgba(227,168,75,.42)';}
+        else{bg='rgba(227,168,75,.66)';color='#3b2b10';}
+      }
+      return `<div class="hm-cell" style="background:${bg};color:${color}">${fmt(value,'%')}</div>`;
+    };
+
+    return `<div class="analysis-heatmap" style="--hm-cols:${visibleSections.length}">
+      <div class="hm-head">场次</div>
+      ${visibleSections.map(id=>`<div class="hm-head">${names[id]}</div>`).join('')}
+      ${exams.map(exam=>`
+        <div class="hm-rowhead">${esc(examDisplayName(exam))}</div>
+        ${visibleSections.map(id=>cell(rows.find(r=>r.examId===exam.id&&r.sectionId===id))).join('')}
+      `).join('')}
+    </div>`;
+  }
+
+  function errorPareto(wrongRows){
+    const map={};
+    wrongRows.forEach(r=>{
+      const key=r.errorType||'未分类';
+      if(!map[key]) map[key]={count:0,lost:0};
+      map[key].count++;
+      map[key].lost+=r.lostPoints||0;
+    });
+    const list=Object.entries(map)
+      .map(([name,v])=>({name,...v}))
+      .sort((a,b)=>(b.lost-a.lost)||(b.count-a.count));
+    if(!list.length){
+      return `<div class="analytics-empty">尚未记录明确的错题或错误类型。</div>`;
+    }
+    const max=Math.max(...list.map(x=>x.lost||x.count),1);
+    return `<div class="pareto-list">
+      ${list.map((x,i)=>`
+        <div class="pareto-row">
+          <span class="pareto-rank">${i+1}</span>
+          <div class="pareto-label"><strong>${esc(x.name)}</strong><small>${x.count} 题 · 估算失分 ${fmt(x.lost,' 分')}</small></div>
+          <div class="pareto-track"><i style="width:${(x.lost||x.count)/max*100}%"></i></div>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  function recurrenceMatrix(wrongRows,exams){
+    const counts={};
+    wrongRows.forEach(r=>{
+      const key=r.errorType||'未分类';
+      counts[key]??={};
+      counts[key][r.examId]=(counts[key][r.examId]||0)+1;
+    });
+    const types=Object.keys(counts)
+      .sort((a,b)=>{
+        const sa=Object.values(counts[a]).reduce((x,y)=>x+y,0);
+        const sb=Object.values(counts[b]).reduce((x,y)=>x+y,0);
+        return sb-sa;
+      })
+      .slice(0,8);
+    if(!types.length) return `<div class="analytics-empty">暂无可显示的错误复现记录。</div>`;
+
+    return `<div class="matrix-scroll"><div class="recurrence-matrix" style="--exam-cols:${exams.length}">
+      <div class="mx-head">错误类型</div>
+      ${exams.map(e=>`<div class="mx-head">${esc(examDisplayName(e))}</div>`).join('')}
+      ${types.map(type=>`
+        <div class="mx-rowhead">${esc(type)}</div>
+        ${exams.map(e=>{
+          const c=counts[type][e.id]||0;
+          return `<div class="mx-cell level-${Math.min(4,c)}" title="${esc(type)} · ${esc(examDisplayName(e))}：${c} 次">${c||''}</div>`;
+        }).join('')}
+      `).join('')}
+    </div></div>`;
+  }
+
+  function typeErrorMatrix(wrongRows){
+    const qTypes=[...new Set(wrongRows.map(r=>r.questionType||'未分类'))];
+    const errorTotals={};
+    wrongRows.forEach(r=>errorTotals[r.errorType]=(errorTotals[r.errorType]||0)+1);
+    const errors=Object.keys(errorTotals).sort((a,b)=>errorTotals[b]-errorTotals[a]).slice(0,7);
+    if(!qTypes.length||!errors.length) return `<div class="analytics-empty">需要同时记录题目类型和错误类型。</div>`;
+
+    return `<div class="matrix-scroll"><div class="type-error-matrix" style="--error-cols:${errors.length}">
+      <div class="mx-head">题目类型</div>
+      ${errors.map(e=>`<div class="mx-head">${esc(e)}</div>`).join('')}
+      ${qTypes.map(type=>`
+        <div class="mx-rowhead">${esc(type)}</div>
+        ${errors.map(error=>{
+          const c=wrongRows.filter(r=>r.questionType===type&&r.errorType===error).length;
+          return `<div class="mx-cell level-${Math.min(4,c)}">${c||''}</div>`;
+        }).join('')}
+      `).join('')}
+    </div></div>`;
+  }
+
+  function analysisPriority(rows,wrongRows){
+    const sectionStats={};
+    rows.forEach(r=>{
+      sectionStats[r.sectionName]??={scoreGaps:[],timePcts:[]};
+      if(r.scoreGap!==null) sectionStats[r.sectionName].scoreGaps.push(r.scoreGap);
+      if(r.timeTargetPct!==null) sectionStats[r.sectionName].timePcts.push(r.timeTargetPct);
+    });
+    const weakest=Object.entries(sectionStats)
+      .map(([name,v])=>({name,gap:mean(v.scoreGaps),time:median(v.timePcts)}))
+      .filter(x=>x.gap!==null)
+      .sort((a,b)=>a.gap-b.gap)[0];
+
+    const errors={};
+    wrongRows.forEach(r=>{
+      errors[r.errorType]??={lost:0,count:0,exams:new Set()};
+      errors[r.errorType].lost+=r.lostPoints||0;
+      errors[r.errorType].count++;
+      errors[r.errorType].exams.add(r.examId);
+    });
+    const topError=Object.entries(errors)
+      .map(([name,v])=>({name,lost:v.lost,count:v.count,examCount:v.exams.size}))
+      .sort((a,b)=>(b.lost-a.lost)||(b.count-a.count))[0];
+
+    const timeMissing=rows.filter(r=>r.targetTime===null||r.actualTime===null).length;
+    const notes=[];
+    if(weakest){
+      notes.push(`<strong>${esc(weakest.name)}</strong> 的平均目标分差最低，为 ${fmt(weakest.gap,' 分')}，应优先检查。`);
+    }
+    if(topError){
+      notes.push(`<strong>${esc(topError.name)}</strong> 涉及 ${topError.count} 题、${topError.examCount} 场模考，估算失分 ${fmt(topError.lost,' 分')}。`);
+    }
+    if(timeMissing){
+      notes.push(`有 <strong>${timeMissing}</strong> 条题型记录缺少目标时间或实际用时，速度分析仍不完整。`);
+    }
+    if(!notes.length){
+      notes.push('继续录入目标、实际表现和错误标签后，这里会自动生成优先级提示。');
+    }
+    return `<div class="diagnosis-list">${notes.map((x,i)=>`<div><span>${i+1}</span><p>${x}</p></div>`).join('')}</div>`;
+  }
+
+  function renderAnalysisTexts(rows){
+    const host=$('analysisTextResults');
+    if(!host) return;
+    const term=(analysisFilter.search||'').trim().toLowerCase();
+    const list=rows
+      .filter(r=>r.analysis && (!term || r.analysis.toLowerCase().includes(term)))
+      .sort((a,b)=>b.analysis.length-a.analysis.length)
+      .slice(0,60);
+
+    if(!list.length){
+      host.innerHTML='<div class="analytics-empty compact">没有符合当前筛选条件的文字分析。</div>';
+      return;
+    }
+
+    host.innerHTML=list.map(r=>`
+      <article class="analysis-note-item">
+        <div class="note-meta">
+          <strong>${esc(r.examLabel)} · ${esc(r.pageName)} · 第 ${r.questionNo} 题</strong>
+          <span>${esc(r.questionType)} · ${esc(r.errorType)} · ${r.analysis.length} 字</span>
+        </div>
+        <p>${esc(r.analysis)}</p>
+      </article>
+    `).join('');
+  }
+
+  function analysisTable(headers,rows){
+    if(!rows.length) return '<div class="analytics-empty compact">当前筛选下没有可说明的数据。</div>';
+    return `<div class="detail-table-scroll"><table class="detail-table">
+      <thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell??'—'}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+
+  function filteredAnalysisBundle(){
+    const exams=filterAnalysisExams();
+    const allSectionRows=analysisSectionRows(exams);
+    const sectionRows=filterSectionRows(allSectionRows);
+    const allQuestionRows=analysisQuestionRows(exams);
+    const questionRows=filterQuestionRows(allQuestionRows);
+    return {
+      exams,
+      allSectionRows,
+      sectionRows,
+      allQuestionRows,
+      questionRows,
+      wrongRows:questionRows.filter(r=>r.isWrong)
+    };
+  }
+
+  function analysisFilterControls(){
+    const years=[...new Set(orderedExams().map(e=>String(e.year)))].sort((a,b)=>Number(a)-Number(b));
+    const sectionOptions=[
+      ['cloze','完形填空'],['reading','传统阅读'],['newtype','新题型'],
+      ['translation','翻译'],['writingA','小作文'],['writingB','大作文']
+    ];
+    const allQuestionRows=analysisQuestionRows(orderedExams());
+    const errorTypes=[...new Set(allQuestionRows.map(r=>r.errorType).filter(Boolean))].sort();
+    const questionTypes=[...new Set(allQuestionRows.map(r=>r.questionType).filter(Boolean))].sort();
+
+    return `<section class="analysis-detail-filters">
+      <div class="field"><label>年份</label><select class="select" id="analysisYear">
+        <option value="all">全部年份</option>
+        ${years.map(y=>`<option value="${y}" ${analysisFilter.year===y?'selected':''}>${y}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>题型</label><select class="select" id="analysisSection">
+        <option value="all">全部题型</option>
+        ${sectionOptions.map(([id,name])=>`<option value="${id}" ${analysisFilter.section===id?'selected':''}>${name}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>题目类型</label><select class="select" id="analysisQuestionType">
+        <option value="all">全部题目类型</option>
+        ${questionTypes.map(x=>`<option value="${esc(x)}" ${analysisFilter.questionType===x?'selected':''}>${esc(x)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>错误类型</label><select class="select" id="analysisErrorType">
+        <option value="all">全部错误类型</option>
+        ${errorTypes.map(x=>`<option value="${esc(x)}" ${analysisFilter.errorType===x?'selected':''}>${esc(x)}</option>`).join('')}
+      </select></div>
+    </section>`;
+  }
+
+  function bindAnalysisFilters(){
+    const rerender=(key,value)=>{
+      analysisFilter[key]=value;
+      renderAnalysis();
+    };
+    $('analysisYear')?.addEventListener('change',e=>rerender('year',e.target.value));
+    $('analysisSection')?.addEventListener('change',e=>rerender('section',e.target.value));
+    $('analysisQuestionType')?.addEventListener('change',e=>rerender('questionType',e.target.value));
+    $('analysisErrorType')?.addEventListener('change',e=>rerender('errorType',e.target.value));
+  }
+
+  function analysisIndex(){
+    const allExams=orderedExams();
+    const years=[...new Set(allExams.map(e=>e.year))];
+    const sectionRows=analysisSectionRows(allExams);
+    const questionRows=analysisQuestionRows(allExams);
+    const wrongRows=questionRows.filter(r=>r.isWrong);
+    const analysisRows=questionRows.filter(r=>r.analysis);
+    const difficultyRows=allExams.filter(e=>examDifficulty(e));
+
+    const errors={};
+    wrongRows.forEach(r=>errors[r.errorType]=(errors[r.errorType]||0)+1);
+    const repeated=Object.entries(errors).filter(([type])=>{
+      return new Set(wrongRows.filter(r=>r.errorType===type).map(r=>r.examId)).size>=2;
+    }).length;
+
+    const items=[
+      {
+        id:'score',
+        title:'分数趋势',
+        question:'各年份、各次模考的得分率是否在提高？',
+        status:`${sectionRows.filter(r=>r.actual!==null).length} 条题型分数记录`
+      },
+      {
+        id:'time',
+        title:'用时趋势',
+        question:'哪些题型长期超出目标时间，速度是否正在改善？',
+        status:`${sectionRows.filter(r=>r.actualTime!==null&&r.targetTime!==null).length} 条可比较记录`
+      },
+      {
+        id:'target',
+        title:'目标完成情况',
+        question:'哪些题型达标、超时，哪些同时低分且超时？',
+        status:`${sectionRows.filter(r=>r.scoreTargetPct!==null&&r.timeTargetPct!==null).length} 个象限点`
+      },
+      {
+        id:'errors',
+        title:'错误的常见类型',
+        question:'哪些错误出现最多、造成的估算失分最高？',
+        status:`${wrongRows.length} 道错题`
+      },
+      {
+        id:'recurrence',
+        title:'错误复现情况',
+        question:'哪些错误跨多次模考反复出现，没有真正消失？',
+        status:`${repeated} 种重复错误`
+      },
+      {
+        id:'typeError',
+        title:'题目类型与错误关系',
+        question:'细节题、推断题等分别最容易因什么原因做错？',
+        status:`${wrongRows.filter(r=>r.questionType!=='未分类').length} 道已分类错题`
+      },
+      {
+        id:'difficulty',
+        title:'试卷难度与表现',
+        question:'原始分数变化是否只是由不同年份的整卷难度造成？',
+        status:`${difficultyRows.length}/${allExams.length} 场已匹配难度系数`
+      },
+      {
+        id:'notes',
+        title:'逐题分析记录',
+        question:'过去写过哪些完整推理，能否按题型和错误类型回看？',
+        status:`${analysisRows.length} 条文字分析`
+      }
+    ];
+
+    return `
+      <section class="analysis-index-summary">
+        <div>
+          <span>累计模考</span>
+          <strong>${allExams.length}</strong>
+          <small>次</small>
+        </div>
+        <p>覆盖 ${years.length} 个年份 · ${wrongRows.length} 道已识别错题 · ${analysisRows.length} 条逐题分析</p>
+      </section>
+
+      <section class="analysis-question-list">
+        ${items.map((item,index)=>`
+          <button type="button" class="analysis-question-row" data-analysis-detail="${item.id}">
+            <span class="question-index">${String(index+1).padStart(2,'0')}</span>
+            <span class="question-main-copy">
+              <strong>${item.title}</strong>
+              <small>${item.question}</small>
+            </span>
+            <span class="question-status">${item.status}</span>
+            <span class="question-arrow">→</span>
+          </button>
+        `).join('')}
+      </section>
+
+      <section class="difficulty-coverage-note">
+        <strong>整卷难度系数</strong>
+        <span>网站按年份自动匹配。2011—2018 为公开分项难度系数按英一分值加权推算；2019—2021 使用公开的全国平均分换算。未找到可核验数值的年份保持为空，不自行估计。</span>
+      </section>`;
+  }
+
+  function trendRowsFor(exams,allSectionRows){
+    return exams.map(exam=>{
+      if(analysisFilter.section==='all'){
+        const o=overall(exam);
+        return {
+          examLabel:examDisplayName(exam),
+          scoreRate:o.actual!==null&&o.max?o.actual/o.max*100:null,
+          targetRate:o.target!==null&&o.max?o.target/o.max*100:null,
+          timeRatio:o.actualTime!==null&&o.targetTime?o.actualTime/o.targetTime*100:null,
+          timeTarget:o.targetTime!==null?100:null
+        };
+      }
+      const row=allSectionRows.find(r=>r.examId===exam.id&&r.sectionId===analysisFilter.section);
+      return {
+        examLabel:examDisplayName(exam),
+        scoreRate:row?.scoreRate??null,
+        targetRate:row?.targetRate??null,
+        timeRatio:row?.timeTargetPct??null,
+        timeTarget:row?.targetTime!==null?100:null
+      };
+    });
+  }
+
+  function difficultyDetail(exams){
+    const rows=exams.map(exam=>{
+      const d=examDifficulty(exam);
+      const o=overall(exam);
+      const fullPaper=o.max===100;
+      const scoreRate=fullPaper&&o.actual!==null?o.actual:null;
+      return {
+        exam,
+        label:examDisplayName(exam),
+        difficulty:d?.value??null,
+        difficultyRate:d?d.value*100:null,
+        scoreRate,
+        relative:scoreRate!==null&&d?scoreRate-d.value*100:null,
+        source:d?.source??'未找到可核验的整卷系数',
+        fullPaper
+      };
+    });
+
+    const chartRows=rows.map(r=>({
+      examLabel:r.label,
+      scoreRate:r.scoreRate,
+      difficultyRate:r.difficultyRate
+    }));
+
+    const chart=lineChart(chartRows,{
+      actual:'scoreRate',
+      target:'difficultyRate',
+      actualLabel:'个人整卷得分率',
+      targetLabel:'整卷难度系数',
+      title:'试卷难度与个人得分率',
+      minimumMax:100,
+      empty:'需要整套作答成绩和可匹配的难度系数。'
+    });
+
+    const table=analysisTable(
+      ['场次','难度系数','整卷得分率','高于参考均值','数据说明'],
+      rows.map(r=>[
+        esc(r.label),
+        r.difficulty===null?'—':r.difficulty.toFixed(4),
+        r.scoreRate===null?(r.fullPaper?'—':'非整套，不比较'):fmt(r.scoreRate,'%'),
+        r.relative===null?'—':`${r.relative>=0?'+':''}${fmt(r.relative,' 个百分点')}`,
+        `<span class="table-muted">${esc(r.source)}</span>`
+      ])
+    );
+
+    return {chart,table};
+  }
+
+  function feedbackConfidence(n){
+    if(n>=5) return '高';
+    if(n>=3) return '中';
+    return '低';
+  }
+
+  function feedbackPanel({summary,evidence=[],risks=[],actions=[],confidence='低',boundary=''}) {
+    const list=(items,empty)=>items.length
+      ? `<ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`
+      : `<p class="feedback-empty">${empty}</p>`;
+
+    return `<div class="feedback-panel">
+      <section class="feedback-summary">
+        <div class="feedback-section-title">
+          <span class="feedback-icon">读</span>
+          <div><strong>图形解读</strong><small>${confidence}置信度</small></div>
+        </div>
+        <p>${summary}</p>
+        ${evidence.length?`<div class="feedback-evidence">${evidence.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+      </section>
+
+      <section class="feedback-block risk-block">
+        <div class="feedback-section-title">
+          <span class="feedback-icon">险</span>
+          <div><strong>潜在风险</strong><small>由当前数据触发</small></div>
+        </div>
+        ${list(risks,'当前没有触发明确风险；继续积累同口径数据。')}
+      </section>
+
+      <section class="feedback-block action-block">
+        <div class="feedback-section-title">
+          <span class="feedback-icon">做</span>
+          <div><strong>建议动作</strong><small>下一次模考前后可执行</small></div>
+        </div>
+        ${list(actions,'先补齐缺失数据，再生成针对性建议。')}
+      </section>
+
+      <section class="feedback-boundary">
+        <strong>证据边界</strong>
+        <p>${boundary || '这些判断来自个人模考记录，只用于发现需要复核的模式，不构成能力测评或因果结论。'}</p>
+      </section>
+    </div>`;
+  }
+
+  function scoreFeedback(exams,sectionRows,trendRows){
+    const valid=trendRows.filter(r=>r.scoreRate!==null);
+    const evidence=[],risks=[],actions=[];
+    let summary='尚未形成可解释的得分趋势。';
+
+    if(valid.length===1){
+      summary=`当前只有 1 场可比较记录，实际得分率为 ${fmt(valid[0].scoreRate,'%')}。这只能描述当前状态，不能判断上升或下降。`;
+      evidence.push(`可比较场次：1`);
+      risks.push('单次成绩容易受到试卷状态、练习范围和偶然失误影响。');
+      actions.push('至少再录入 2 场相同题型范围、相同评分口径的模考后，再判断趋势。');
+    }
+
+    if(valid.length>=2){
+      const first=valid[0],last=valid[valid.length-1];
+      const delta=last.scoreRate-first.scoreRate;
+      const direction=delta>3?'上升':delta<-3?'下降':'基本持平';
+      const values=valid.map(x=>x.scoreRate);
+      const range=Math.max(...values)-Math.min(...values);
+      summary=`从 ${esc(first.examLabel)} 到 ${esc(last.examLabel)}，得分率${direction}，变化 ${delta>=0?'+':''}${fmt(delta,' 个百分点')}。${range>=12?'场次间波动较大，当前更像不稳定表现。':'场次间波动暂未显示明显失控。'}`;
+      evidence.push(`首场 ${fmt(first.scoreRate,'%')}`);
+      evidence.push(`最近 ${fmt(last.scoreRate,'%')}`);
+      evidence.push(`波动范围 ${fmt(range,' 个百分点')}`);
+
+      if(delta<-3) risks.push('最近表现低于首场，可能存在能力回落、试卷更难或状态波动，需要结合难度页和错题内容区分。');
+      if(range>=12) risks.push('得分率波动超过 12 个百分点，说明当前表现稳定性不足，单次高分可能无法复现。');
+
+      const below=sectionRows.filter(r=>r.scoreGap!==null&&r.scoreGap<0);
+      if(below.length){
+        const bySection={};
+        below.forEach(r=>{
+          bySection[r.sectionName]??=[];
+          bySection[r.sectionName].push(r.scoreGap);
+        });
+        const weakest=Object.entries(bySection)
+          .map(([name,gaps])=>({name,gap:mean(gaps)}))
+          .sort((a,b)=>a.gap-b.gap)[0];
+        risks.push(`${esc(weakest.name)} 的平均目标差为 ${fmt(weakest.gap,' 分')}，是当前最明显的分数缺口。`);
+        actions.push(`下一轮优先复核 ${esc(weakest.name)} 的错题分析，并把该题型单独设为一次训练重点。`);
+      }
+
+      actions.push('连续两次保持相同题型范围和评分口径；只有趋势继续同向，才把它视为稳定变化。');
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(valid.length),
+      boundary:`趋势依据 ${valid.length} 场可比较记录。不同练习范围已用得分率归一化，但试卷难度、当日状态和评分误差仍可能影响结果。`
+    });
+  }
+
+  function timeFeedback(sectionRows,trendRows){
+    const valid=sectionRows.filter(r=>r.timeTargetPct!==null);
+    const evidence=[],risks=[],actions=[];
+    let summary='尚未填写足够的目标时间与实际用时。';
+
+    if(valid.length){
+      const ratioMedian=median(valid.map(r=>r.timeTargetPct));
+      const over=valid.filter(r=>r.timeTargetPct>110);
+      const severe=valid.filter(r=>r.timeTargetPct>125);
+      const rushed=valid.filter(r=>r.timeTargetPct<85&&r.scoreTargetPct!==null&&r.scoreTargetPct<100);
+
+      summary=`当前题型用时目标占用的中位数为 ${fmt(ratioMedian,'%')}。共有 ${over.length} 条记录超过目标时间 10%以上，${rushed.length} 条记录出现“明显较快但分数未达标”。`;
+      evidence.push(`可比较记录 ${valid.length}`);
+      evidence.push(`超时记录 ${over.length}`);
+      evidence.push(`过快未达标 ${rushed.length}`);
+
+      if(severe.length){
+        const bySection={};
+        severe.forEach(r=>bySection[r.sectionName]=(bySection[r.sectionName]||0)+1);
+        const top=Object.entries(bySection).sort((a,b)=>b[1]-a[1])[0];
+        risks.push(`${esc(top[0])} 出现 ${top[1]} 次严重超时，可能挤压后续题型时间。`);
+      }
+      if(rushed.length){
+        risks.push('部分记录在明显少于目标时间的情况下仍未达标，可能存在定位不足、验证步骤被跳过或过早作答。');
+      }
+      if(!over.length&&ratioMedian<80){
+        risks.push('整体速度明显快于目标并不必然是优势，需要确认得分是否同步稳定。');
+      }
+
+      if(over.length) actions.push('把超时最多的题型拆成“定位、判断、检查”三个阶段计时，确认时间主要消耗在哪一步。');
+      if(rushed.length) actions.push('对“过快未达标”的场次回看分析，检查是否漏做原文定位、选项范围和程度验证。');
+      actions.push('用连续 3 场的中位数调整目标时间，避免根据单次极端值修改标准。');
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(valid.length),
+      boundary:`用时分析依据 ${valid.length} 条题型记录。网站只有题型总用时，无法判断具体哪一道题造成超时。`
+    });
+  }
+
+  function targetFeedback(sectionRows){
+    const valid=sectionRows.filter(r=>r.scoreTargetPct!==null&&r.timeTargetPct!==null);
+    const groups={good:[],slow:[],fastLow:[],bad:[]};
+    valid.forEach(r=>{
+      if(r.scoreTargetPct>=100&&r.timeTargetPct<=100) groups.good.push(r);
+      if(r.scoreTargetPct>=100&&r.timeTargetPct>100) groups.slow.push(r);
+      if(r.scoreTargetPct<100&&r.timeTargetPct<=100) groups.fastLow.push(r);
+      if(r.scoreTargetPct<100&&r.timeTargetPct>100) groups.bad.push(r);
+    });
+    const evidence=[],risks=[],actions=[];
+    let summary='没有足够数据生成分数—用时象限。';
+
+    if(valid.length){
+      summary=`${valid.length} 个题型点中，${groups.good.length} 个“达标且未超时”，${groups.slow.length} 个“达标但超时”，${groups.fastLow.length} 个“较快但未达标”，${groups.bad.length} 个“未达标且超时”。`;
+      evidence.push(`稳定区 ${groups.good.length}`);
+      evidence.push(`效率风险区 ${groups.slow.length}`);
+      evidence.push(`准确性风险区 ${groups.fastLow.length+groups.bad.length}`);
+
+      if(groups.bad.length){
+        const top=groups.bad.sort((a,b)=>(a.scoreTargetPct-b.scoreTargetPct)||((b.timeTargetPct||0)-(a.timeTargetPct||0)))[0];
+        risks.push(`${esc(top.sectionName)} 在 ${esc(top.examLabel)} 同时未达标且超时，是优先级最高的组合风险。`);
+        actions.push(`先处理 ${esc(top.sectionName)} 的理解或判断流程，不建议只通过压缩时间解决。`);
+      }
+      if(groups.fastLow.length){
+        risks.push('“较快但未达标”通常说明速度并未转化为有效得分，存在省略验证步骤的可能。');
+        actions.push('为该类记录增加强制检查：题干对象、原文定位、选项范围、程度词。');
+      }
+      if(groups.slow.length){
+        risks.push('“达标但超时”说明当前正确率可能依赖额外时间，正式考试中的可迁移性有限。');
+        actions.push('保持答案质量不变，逐步缩短定位和选项比较时间，每次只压缩一个环节。');
+      }
+      if(groups.good.length===valid.length){
+        actions.push('当前均处于稳定区；下一阶段可小幅提高目标分数，避免同时收紧时间和提高分数。');
+      }
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(valid.length),
+      boundary:`象限阈值以目标值 100% 为中心；“超过目标时间 10%”等风险阈值属于本网站的诊断规则，并非正式考试标准。`
+    });
+  }
+
+  function errorFeedback(wrongRows){
+    const map={};
+    wrongRows.forEach(r=>{
+      map[r.errorType]??={count:0,lost:0,exams:new Set(),sections:new Set()};
+      map[r.errorType].count++;
+      map[r.errorType].lost+=r.lostPoints||0;
+      map[r.errorType].exams.add(r.examId);
+      map[r.errorType].sections.add(r.sectionName);
+    });
+    const list=Object.entries(map)
+      .map(([name,v])=>({name,...v}))
+      .sort((a,b)=>(b.lost-a.lost)||(b.count-a.count));
+    const evidence=[],risks=[],actions=[];
+    let summary='尚未记录明确的错误类型。';
+
+    if(list.length){
+      const top=list[0];
+      const totalLost=list.reduce((a,b)=>a+b.lost,0);
+      const share=totalLost?top.lost/totalLost*100:top.count/wrongRows.length*100;
+      const unclassified=map['未分类']?.count||0;
+      summary=`当前最高优先级错误是“${esc(top.name)}”，共 ${top.count} 题，估算失分 ${fmt(top.lost,' 分')}，约占已识别失分的 ${fmt(share,'%')}。`;
+      evidence.push(`错误类型 ${list.length} 种`);
+      evidence.push(`错题 ${wrongRows.length} 道`);
+      evidence.push(`最高项涉及 ${top.exams.size} 场`);
+
+      if(share>=40) risks.push('失分高度集中在一种错误上；若该分类准确，它可能是限制总分的主要瓶颈。');
+      if(top.exams.size>=2) risks.push(`“${esc(top.name)}”跨 ${top.exams.size} 场出现，具有稳定复现特征。`);
+      if(unclassified/wrongRows.length>=.25) risks.push(`有 ${unclassified} 道错题仍为“未分类”，可能掩盖真正的主要错误机制。`);
+
+      actions.push(`先集中复盘“${esc(top.name)}”对应的原题和文字分析，找出共同触发条件，而非只重做答案。`);
+      actions.push('下一次模考前制定一个针对该错误的检查动作，并在模考后统计是否再次出现。');
+      if(unclassified) actions.push('优先补齐未分类错题；错误标签越模糊，后续建议越容易失真。');
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(wrongRows.length),
+      boundary:'失分为按题型分值估算；同一道题只能记录一个主要错误，因此复杂错误可能被简化。'
+    });
+  }
+
+  function recurrenceFeedback(wrongRows,exams){
+    const map={};
+    wrongRows.forEach(r=>{
+      map[r.errorType]??={count:0,examIds:new Set(),labels:new Set()};
+      map[r.errorType].count++;
+      map[r.errorType].examIds.add(r.examId);
+      map[r.errorType].labels.add(r.examLabel);
+    });
+    const repeated=Object.entries(map)
+      .map(([name,v])=>({name,...v,examCount:v.examIds.size}))
+      .filter(x=>x.examCount>=2)
+      .sort((a,b)=>(b.examCount-a.examCount)||(b.count-a.count));
+    const evidence=[],risks=[],actions=[];
+    let summary='目前没有错误跨多场模考复现。';
+
+    if(repeated.length){
+      const top=repeated[0];
+      summary=`共有 ${repeated.length} 种错误在至少 2 场模考中复现。其中“${esc(top.name)}”出现于 ${top.examCount} 场，共 ${top.count} 次。`;
+      evidence.push(`模考 ${exams.length} 场`);
+      evidence.push(`复现错误 ${repeated.length} 种`);
+      evidence.push(`最持续 ${top.examCount} 场`);
+
+      risks.push(`“${esc(top.name)}”已经跨场次复现，继续只看解析而不改变答题流程，下一场仍可能出现。`);
+      if(repeated.length>=3) risks.push('多个错误同时稳定复现，说明复盘可能停留在理解答案，没有转化成可执行的检查规则。');
+
+      actions.push(`把“${esc(top.name)}”对应题目按时间顺序并排查看，比较每次错误发生前的共同判断路径。`);
+      actions.push('为该错误写一条不超过两步的现场检查规则，并在下一场模考中专门验证。');
+      actions.push('连续两场不再出现后，再把它从“重点风险”降级。');
+    } else if(exams.length<2){
+      risks.push('只有一场模考，无法区分偶发错误和稳定错误。');
+      actions.push('至少录入第二场后再判断错误复现。');
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(exams.length),
+      boundary:`复现只表示同一标签再次出现，不证明两次错误的心理原因完全相同；需要回看逐题分析确认。`
+    });
+  }
+
+  function typeErrorFeedback(wrongRows){
+    const classified=wrongRows.filter(r=>r.questionType!=='未分类'&&r.errorType!=='未分类');
+    const pairs={};
+    classified.forEach(r=>{
+      const key=`${r.questionType}|||${r.errorType}`;
+      pairs[key]=(pairs[key]||0)+1;
+    });
+    const list=Object.entries(pairs)
+      .map(([key,count])=>{
+        const [questionType,errorType]=key.split('|||');
+        const total=classified.filter(r=>r.questionType===questionType).length;
+        return {questionType,errorType,count,share:total?count/total*100:0};
+      })
+      .sort((a,b)=>(b.count-a.count)||(b.share-a.share));
+    const evidence=[],risks=[],actions=[];
+    let summary='题目类型或错误类型的分类数据不足。';
+
+    if(list.length){
+      const top=list[0];
+      const missing=wrongRows.length-classified.length;
+      summary=`最常见的组合是“${esc(top.questionType)} × ${esc(top.errorType)}”，出现 ${top.count} 次，占该题型已分类错题的 ${fmt(top.share,'%')}。`;
+      evidence.push(`有效分类 ${classified.length} 题`);
+      evidence.push(`组合 ${list.length} 种`);
+      evidence.push(`未完整分类 ${missing} 题`);
+
+      if(top.count>=2) risks.push(`${esc(top.questionType)} 可能存在固定的错误路径，问题未必来自文章主题或年份。`);
+      if(top.share>=60&&top.count>=2) risks.push(`该题型的错误高度集中于“${esc(top.errorType)}”，单纯增加做题量可能重复同一种失败方式。`);
+      if(missing/wrongRows.length>=.25) risks.push('未分类比例较高，当前组合关系可能发生偏差。');
+
+      actions.push(`针对 ${esc(top.questionType)} 制作一张检查清单，重点阻断“${esc(top.errorType)}”。`);
+      actions.push('下次同类题做完后先记录判断依据，再核对答案，以观察错误路径是否改变。');
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(classified.length),
+      boundary:'题目类型和错误类型都由你手动标注；标签口径变化会直接改变矩阵结果。'
+    });
+  }
+
+  function difficultyFeedback(exams){
+    const rows=exams.map(exam=>{
+      const d=examDifficulty(exam);
+      const o=overall(exam);
+      const full=o.max===100;
+      const score=full&&o.actual!==null?Number(o.actual):null;
+      return {
+        exam,label:examDisplayName(exam),difficulty:d?.value??null,
+        score,relative:score!==null&&d?score-d.value*100:null,full
+      };
+    });
+    const comparable=rows.filter(r=>r.difficulty!==null&&r.score!==null);
+    const evidence=[],risks=[],actions=[];
+    let summary='当前没有同时具备整卷成绩和难度系数的场次。';
+
+    if(comparable.length===1){
+      const r=comparable[0];
+      summary=`${esc(r.label)} 的整卷得分率为 ${fmt(r.score,'%')}，公开难度系数对应参考平均得分率 ${fmt(r.difficulty*100,'%')}，个人高出 ${fmt(r.relative,' 个百分点')}。`;
+      evidence.push('可比较场次 1');
+      risks.push('单场高于或低于参考均值不能说明长期能力水平，也无法区分试卷适配性和偶然状态。');
+      actions.push('继续录入具有整卷成绩和难度系数的年份，再比较“相对参考均值”的变化。');
+    }
+
+    if(comparable.length>=2){
+      const first=comparable[0],last=comparable[comparable.length-1];
+      const delta=last.relative-first.relative;
+      summary=`在 ${comparable.length} 场可比较整卷中，个人相对公开参考均值的差距从 ${fmt(first.relative,' 个百分点')} 变为 ${fmt(last.relative,' 个百分点')}，变化 ${delta>=0?'+':''}${fmt(delta,' 个百分点')}。`;
+      evidence.push(`首场相对差 ${fmt(first.relative,'pp')}`);
+      evidence.push(`最近相对差 ${fmt(last.relative,'pp')}`);
+      evidence.push(`可比较场次 ${comparable.length}`);
+
+      if(delta<-5) risks.push('相对参考均值的优势正在缩小；原始分数变化不能完全用试卷难度解释。');
+      if(comparable.some(r=>Math.abs(r.relative)>25)) risks.push('个别场次与全国参考均值差距很大，需确认是否为整套限时作答以及评分口径一致。');
+
+      actions.push('同时查看原始得分趋势和错误类型；只有相对难度表现与错误改善同向，才更支持稳定进步。');
+      actions.push('不要用整卷难度系数解释单个题型的异常，它只能用于整套试卷层面。');
+    }
+
+    const missing=rows.filter(r=>r.difficulty===null).length;
+    const partial=rows.filter(r=>!r.full).length;
+    if(missing) risks.push(`${missing} 场没有可核验难度系数，跨年份结论存在缺口。`);
+    if(partial) risks.push(`${partial} 场不是整套作答，不能与整卷难度系数直接比较。`);
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(comparable.length),
+      boundary:'整卷难度系数反映参考群体平均得分率，受样本和统计口径影响；它用于解释试卷整体难易，不是个人能力参数。'
+    });
+  }
+
+  function notesFeedback(questionRows,wrongRows){
+    const withNotes=questionRows.filter(r=>r.analysis);
+    const detailed=withNotes.filter(r=>r.analysis.length>=80);
+    const wrongWithout=wrongRows.filter(r=>!r.analysis);
+    const bySection={};
+    withNotes.forEach(r=>bySection[r.sectionName]=(bySection[r.sectionName]||0)+1);
+    const sectionList=Object.entries(bySection).sort((a,b)=>b[1]-a[1]);
+    const evidence=[],risks=[],actions=[];
+    let summary='尚未填写逐题分析。';
+
+    if(withNotes.length){
+      const avg=Math.round(mean(withNotes.map(r=>r.analysis.length))||0);
+      const top=sectionList[0];
+      summary=`已记录 ${withNotes.length} 条逐题分析，平均 ${avg} 字，其中 ${detailed.length} 条不少于 80 字。${top?`分析最多集中在 ${esc(top[0])}，共 ${top[1]} 条。`:''}`;
+      evidence.push(`分析覆盖 ${withNotes.length} 题`);
+      evidence.push(`较完整 ${detailed.length} 条`);
+      evidence.push(`错题未分析 ${wrongWithout.length} 道`);
+
+      if(wrongWithout.length) risks.push(`${wrongWithout.length} 道错题没有文字分析，后续只能看到错误标签，无法验证真实判断过程。`);
+      if(detailed.length/withNotes.length<.5) risks.push('多数分析较短，可能只记录结论，没有保留定位、选项比较和错误发生过程。');
+      if(top&&top[1]/withNotes.length>.65&&sectionList.length>1) risks.push('分析过度集中在单一题型，其他题型的错误机制可能被忽略。');
+
+      actions.push('错题分析统一写成：题干要求 → 原文定位 → 选项比较 → 错误原因 → 下次检查动作。');
+      if(wrongWithout.length) actions.push('先补齐近期错题，而非一次性补写所有历史记录。');
+      actions.push('回看分析时重点找“重复的判断过程”，不要只统计高频词。');
+    }
+
+    return feedbackPanel({
+      summary,evidence,risks,actions,
+      confidence:feedbackConfidence(withNotes.length),
+      boundary:'文字长度只能反映记录完整度的一个侧面，长分析不一定正确；最终仍需与原文和答案依据核对。'
+    });
+  }
+
+  function analysisDetail(detail,bundle){
+    const {exams,allSectionRows,sectionRows,questionRows,wrongRows}=bundle;
+    const trendRows=trendRowsFor(exams,allSectionRows);
+    let title='',description='',chart='',feedback='';
+
+    if(detail==='score'){
+      title='分数趋势';
+      description='比较实际得分率与目标得分率，并判断变化是否稳定。';
+      chart=lineChart(trendRows,{
+        actual:'scoreRate',target:'targetRate',
+        actualLabel:'实际得分率',targetLabel:'目标得分率',
+        title:'得分率趋势',minimumMax:100,
+        empty:'至少需要一场包含实际分数的数据。'
+      });
+      feedback=scoreFeedback(exams,sectionRows,trendRows);
+    }
+
+    if(detail==='time'){
+      title='用时趋势';
+      description='判断超时、过快和分数变化之间是否形成稳定关系。';
+      chart=lineChart(trendRows,{
+        actual:'timeRatio',target:'timeTarget',
+        actualLabel:'实际用时占目标',targetLabel:'目标线',
+        title:'用时目标占用趋势',minimumMax:140,
+        empty:'需要填写目标时间和实际用时。'
+      });
+      feedback=timeFeedback(sectionRows,trendRows);
+    }
+
+    if(detail==='target'){
+      title='目标完成情况';
+      description='同时考虑得分与用时，识别稳定区和需要优先处理的组合风险。';
+      chart=scoreTimeScatter(sectionRows);
+      feedback=targetFeedback(sectionRows);
+    }
+
+    if(detail==='errors'){
+      title='错误的常见类型';
+      description='结合出现次数和估算失分，判断真正限制总分的错误。';
+      chart=errorPareto(wrongRows);
+      feedback=errorFeedback(wrongRows);
+    }
+
+    if(detail==='recurrence'){
+      title='错误复现情况';
+      description='区分偶发错误与跨多次模考持续出现的稳定错误。';
+      chart=recurrenceMatrix(wrongRows,exams);
+      feedback=recurrenceFeedback(wrongRows,exams);
+    }
+
+    if(detail==='typeError'){
+      title='题目类型与错误关系';
+      description='识别某类题是否存在固定的失败路径。';
+      chart=typeErrorMatrix(wrongRows);
+      feedback=typeErrorFeedback(wrongRows);
+    }
+
+    if(detail==='difficulty'){
+      title='试卷难度与表现';
+      description='用整卷难度系数辅助解释原始分数变化，但不把它当作个人能力值。';
+      const result=difficultyDetail(exams);
+      chart=result.chart;
+      feedback=difficultyFeedback(exams);
+    }
+
+    if(detail==='notes'){
+      title='逐题分析记录';
+      description='检查分析记录是否完整、是否覆盖主要错题和不同题型。';
+      const grouped={};
+      questionRows.filter(r=>r.analysis).forEach(r=>{
+        grouped[r.sectionName]=(grouped[r.sectionName]||0)+1;
+      });
+      const max=Math.max(1,...Object.values(grouped));
+      chart=Object.keys(grouped).length
+        ? `<div class="note-bar-chart">${Object.entries(grouped).map(([name,count])=>`
+            <div><label>${esc(name)}</label><span><i style="width:${count/max*100}%"></i></span><strong>${count}</strong></div>
+          `).join('')}</div>`
+        : '<div class="analytics-empty">尚未填写逐题分析。</div>';
+      feedback=notesFeedback(questionRows,wrongRows);
+    }
+
+    return `
+      <div class="analysis-detail-header">
+        <button type="button" class="btn small" id="analysisBack">← 返回分析目录</button>
+        <div><h2>${title}</h2><p>${description}</p></div>
+      </div>
+      ${analysisFilterControls()}
+      <section class="analysis-detail-split">
+        <article class="analysis-detail-chart">
+          <div class="detail-panel-title"><strong>图形</strong><span>显示趋势、分布与异常位置</span></div>
+          ${chart}
+        </article>
+        <article class="analysis-detail-table-panel feedback-side">
+          <div class="detail-panel-title"><strong>分析与建议</strong><span>解释图形并给出下一步动作</span></div>
+          ${feedback}
+        </article>
+      </section>`;
+  }
+
+  function renderAnalysis(){
+    if(!analysisFilter.detail){
+      $('analysisContent').innerHTML=analysisIndex();
+      document.querySelectorAll('[data-analysis-detail]').forEach(button=>{
+        button.addEventListener('click',()=>{
+          analysisFilter.detail=button.dataset.analysisDetail;
+          renderAnalysis();
+          window.scrollTo({top:0,behavior:'smooth'});
+        });
+      });
+      return;
+    }
+
+    const bundle=filteredAnalysisBundle();
+    $('analysisContent').innerHTML=analysisDetail(analysisFilter.detail,bundle);
+    $('analysisBack').addEventListener('click',()=>{
+      analysisFilter.detail=null;
+      renderAnalysis();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    bindAnalysisFilters();
+  }
+
+  function newExam(){
+    const year=Number(prompt('输入年份',new Date().getFullYear()));
+    if(!year) return;
+
+    const exam=makeExam(year);
+    exam.title=`${year} 英语一`;
+    exam.currentPage='setup';
+
+    state.exams.push(exam);
+    state.currentExamId=exam.id;
+
+    save(true);
+    renderEditor();
+    switchView('editor');
+  }
+
+  function exportData(){
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`英一模考册-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();URL.revokeObjectURL(a.href);
+  }
+
+  document.addEventListener('click',e=>{
+    const view=e.target.closest('[data-view]');
+    if(view) switchView(view.dataset.view);
+    const page=e.target.closest('[data-page-id]');
+    if(page) gotoPage(page.dataset.pageId);
+  });
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+  function switchExam(id){
+    state.currentExamId=id;
+    save();
+    renderEditor();
+    renderOverview();
+    renderAnalysis();
+  }
+
+  $('examPicker').addEventListener('change',e=>switchExam(e.target.value));
+  $('editorExamPicker').addEventListener('change',e=>switchExam(e.target.value));
+  $('newExamBtn').addEventListener('click',newExam);
+  $('focusBtn').addEventListener('click',()=>{
+    document.body.classList.toggle('focus-mode');
+    $('focusBtn').textContent=document.body.classList.contains('focus-mode')?'退出专注':'专注模式';
+  });
+  $('exportBtn').addEventListener('click',exportData);
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey && (e.key==='ArrowLeft'||e.key==='ArrowRight'))) return;
+    const idx=PAGE_DEFS.findIndex(x=>x.id===currentExam().currentPage);
+    const next=e.key==='ArrowRight'?Math.min(PAGE_DEFS.length-1,idx+1):Math.max(0,idx-1);
+    gotoPage(PAGE_DEFS[next].id);
+  });
+
+  renderEditor();
+})();
+</script>
+</body>
+</html>
